@@ -19,7 +19,7 @@
         <ul class="nav-links">
           <li><a href="#events">Events</a></li>
           <li><a href="#schedule">Schedule</a></li>
-          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#sponsors">FAQ</a></li>
           <li><a href="#register" class="btn btn-sm">Register</a></li>
         </ul>
       </nav>
@@ -42,9 +42,66 @@
     </section>
 
     <section id="events" class="section container">
-      <h2>Events</h2>
-      <p class="muted">Event catalog and detail modals coming in Commit #2.</p>
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">// ARENA LINEUP</p>
+          <h2>Featured Events</h2>
+        </div>
+        <div class="event-controls">
+          <label for="event-search" class="sr-only">Search events</label>
+          <input
+            type="search"
+            id="event-search"
+            class="input-control"
+            placeholder="Search events (e.g., combat, drone)..."
+          />
+          <div class="filter-pills" role="group" aria-label="Filter events by category">
+            <button type="button" class="pill active" data-category="all">All</button>
+            <button type="button" class="pill" data-category="combat">Combat</button>
+            <button type="button" class="pill" data-category="autonomous">Autonomous</button>
+            <button type="button" class="pill" data-category="aerial">Aerial &amp; Design</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="events-grid" class="events-grid" aria-live="polite"></div>
     </section>
+
+    <!-- Accessible Event Detail Modal -->
+    <dialog id="event-modal" class="modal" aria-labelledby="modal-title">
+      <div class="modal-content">
+        <div class="modal-header">
+          <span id="modal-category" class="tag">Category</span>
+          <button type="button" id="close-modal" class="icon-btn" aria-label="Close event details">&times;</button>
+        </div>
+        <h3 id="modal-title">Event Name</h3>
+        <p id="modal-desc" class="muted"></p>
+
+        <div class="modal-meta">
+          <div class="meta-box">
+            <span class="meta-label">Team Size</span>
+            <strong id="modal-team"></strong>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Prize Pool</span>
+            <strong id="modal-prize"></strong>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Event Lead</span>
+            <strong id="modal-contact"></strong>
+          </div>
+        </div>
+
+        <div class="modal-rules">
+          <h4>Key Rules</h4>
+          <ul id="modal-rules-list"></ul>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="modal-register-btn" class="btn btn-primary">Register for this Event</button>
+        </div>
+      </div>
+    </dialog>
 
     <section id="schedule" class="section container">
       <h2>Schedule</h2>
