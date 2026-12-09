@@ -6,6 +6,8 @@
   --muted: #9fb0c3;
   --accent: #00e5ff;
   --hazard: #ffb300;
+  --success: #00e676;
+  --danger: #ff5252;
   --radius: 10px;
 }
 
@@ -33,6 +35,10 @@ body {
 :focus-visible {
   outline: 3px solid var(--hazard);
   outline-offset: 3px;
+}
+
+.hidden {
+  display: none !important;
 }
 
 .skip-link {
@@ -184,8 +190,8 @@ body {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #00ff88;
-  box-shadow: 0 0 8px #00ff88;
+  background: var(--success);
+  box-shadow: 0 0 8px var(--success);
 }
 
 .bot-illustration {
@@ -272,6 +278,8 @@ body {
   text-decoration: none;
   border: 2px solid transparent;
   cursor: pointer;
+  font-family: inherit;
+  font-size: 0.95rem;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -283,6 +291,12 @@ body {
   padding: 0.38rem 0.8rem;
   background: var(--accent);
   color: #000 !important;
+  font-size: 0.85rem;
+}
+
+.btn-xs {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.82rem;
 }
 
 .btn-primary {
@@ -335,6 +349,11 @@ body {
   background: var(--surface);
   color: var(--text);
   font-size: 0.95rem;
+  font-family: inherit;
+}
+
+.input-control[aria-invalid="true"] {
+  border-color: var(--danger);
 }
 
 .filter-pills {
@@ -551,6 +570,132 @@ body {
 .schedule-venue {
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+/* Registration Form & Confirmation */
+.reg-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-group label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.error-msg {
+  font-size: 0.8rem;
+  color: var(--danger);
+  min-height: 1.1em;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.confirmation-card {
+  background: var(--surface);
+  border: 2px solid var(--success);
+  border-radius: 12px;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.confirm-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #000;
+  background: var(--success);
+  padding: 0.25rem 0.65rem;
+  border-radius: 4px;
+}
+
+.receipt-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.86rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+/* Organizer Dashboard */
+.organizer-panel {
+  margin-top: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.organizer-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.organizer-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.reg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  min-width: 560px;
+}
+
+.reg-table th,
+.reg-table td {
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.reg-table th {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
 .site-footer {

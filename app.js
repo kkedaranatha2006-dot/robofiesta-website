@@ -3,6 +3,23 @@ let SCHEDULE_DATA = { day1: [], day2: [] };
 let activeCategory = "all";
 let activeDay = "day1";
 
+const STORAGE_KEY = "robofiesta_2026_registrations";
+
+function getSavedRegistrations() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRegistration(entry) {
+  const list = getSavedRegistrations();
+  list.unshift(entry);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  return list;
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   // --- Load Events, Interactive Sessions & Schedule from JSON ---
   try {
@@ -40,6 +57,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   const modal = document.getElementById("event-modal");
   const closeModalBtn = document.getElementById("close-modal");
   const modalRegisterBtn = document.getElementById("modal-register-btn");
+  const regEventSelect = document.getElementById("reg-event");
+
+  function populateEventDropdown() {
+    EVENTS_DATA.forEach((ev) => {
+      const opt = document.createElement("option");
+      opt.value = ev.id;
+      opt.textContent = `${ev.name} (${ev.teamSize})`;
+      regEventSelect.appendChild(opt);
+    });
+  }
 
   function renderEvents() {
     const query = searchInput.value.trim().toLowerCase();
@@ -121,9 +148,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (e.target === modal) modal.close();
   });
 
+  // Pre-select event in form when clicking "Register for this Event" in modal
   modalRegisterBtn.addEventListener("click", () => {
+    const selectedId = modalRegisterBtn.dataset.eventId;
     modal.close();
+    document.getElementById("reg-confirmation").classList.add("hidden");
+    document.getElementById("registration-form").classList.remove("hidden");
+    if (selectedId) regEventSelect.value = selectedId;
     document.getElementById("register").scrollIntoView({ behavior: "smooth" });
+    document.getElementById("reg-team").focus();
   });
 
   // --- Schedule Tabs ---
@@ -163,6 +196,156 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
+  // --- Registration Form Validation & Organizer View ---
+  const regForm = document.getElementById("registration-form");
+  const regConfirmation = document.getElementById("reg-confirmation");
+  const receiptDetails = document.getElementById("receipt-details");
+  const registerAnotherBtn = document.getElementById("register-another-btn");
+  const toggleOrganizerBtn = document.getElementById("toggle-organizer-btn");
+  const organizerPanel = document.getElementById("organizer-panel");
+  const organizerTbody = document.getElementById("organizer-tbody");
+  const regCountEl = document.getElementById("reg-count");
+  const exportCsvBtn = document.getElementById("export-csv-btn");
+  const clearRegsBtn = document.getElementById("clear-regs-btn");
+
+  function setFieldError(inputId, errId, message) {
+    const input = document.getElementById(inputId);
+    const err = document.getElementById(errId);
+    if (message) {
+      input.setAttribute("aria-invalid", "true");
+      err.textContent = message;
+      return false;
+    }
+    input.removeAttribute("aria-invalid");
+    err.textContent = "";
+    return true;
+  }
+
+  function renderOrganizerTable() {
+    const regs = getSavedRegistrations();
+    regCountEl.textContent = regs.length;
+
+    if (regs.length === 0) {
+      organizerTbody.innerHTML = `<tr><td colspan="6" class="muted">No registrations yet. Submit the form above to test.</td></tr>`;
+      return;
+    }
+
+    organizerTbody.innerHTML = regs
+      .map(
+        (r) => `
+        <tr>
+          <td><strong>${r.passId}</strong></td>
+          <td>${r.eventName}</td>
+          <td>${r.teamName} (${r.teamSize})</td>
+          <td>${r.leaderName}</td>
+          <td>${r.phone}</td>
+          <td>${r.college}</td>
+        </tr>
+      `
+      )
+      .join("");
+  }
+
+  regForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const eventId = regEventSelect.value.trim();
+    const teamName = document.getElementById("reg-team").value.trim();
+    const leaderName = document.getElementById("reg-leader").value.trim();
+    const email = document.getElementById("reg-email").value.trim();
+    const phone = document.getElementById("reg-phone").value.trim();
+    const teamSize = document.getElementById("reg-size").value;
+    const college = document.getElementById("reg-college").value.trim();
+
+    const vEvent = setFieldError("reg-event", "err-event", eventId ? "" : "Please select an event or session.");
+    const vTeam = setFieldError("reg-team", "err-team", teamName.length >= 2 ? "" : "Enter a team name (min 2 chars).");
+    const vLeader = setFieldError("reg-leader", "err-leader", leaderName.length >= 2 ? "" : "Enter the leader's full name.");
+    const vEmail = setFieldError(
+      "reg-email",
+      "err-email",
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "" : "Enter a valid email address."
+    );
+    const vPhone = setFieldError(
+      "reg-phone",
+      "err-phone",
+      /^\d{10}$/.test(phone) ? "" : "Enter a valid 10-digit phone number."
+    );
+    const vCollege = setFieldError(
+      "reg-college",
+      "err-college",
+      college.length >= 3 ? "" : "Enter your college or institution name."
+    );
+
+    if (!(vEvent && vTeam && vLeader && vEmail && vPhone && vCollege)) return;
+
+    const matchedEvent = EVENTS_DATA.find((ev) => ev.id === eventId);
+    const passId = "RF26-" + Math.floor(1000 + Math.random() * 9000);
+    const entry = {
+      passId,
+      eventId,
+      eventName: matchedEvent ? matchedEvent.name : eventId,
+      teamName,
+      leaderName,
+      email,
+      phone,
+      teamSize,
+      college,
+      timestamp: new Date().toLocaleString()
+    };
+
+    saveRegistration(entry);
+    renderOrganizerTable();
+
+    receiptDetails.innerHTML = `
+      <div><strong>PASS ID:</strong> ${entry.passId}</div>
+      <div><strong>EVENT:</strong> ${entry.eventName}</div>
+      <div><strong>TEAM:</strong> ${entry.teamName} (${entry.teamSize} member${entry.teamSize > 1 ? "s" : ""})</div>
+      <div><strong>LEADER:</strong> ${entry.leaderName} • ${entry.email}</div>
+      <div><strong>COLLEGE:</strong> ${entry.college}</div>
+    `;
+
+    regForm.reset();
+    regForm.classList.add("hidden");
+    regConfirmation.classList.remove("hidden");
+  });
+
+  registerAnotherBtn.addEventListener("click", () => {
+    regConfirmation.classList.add("hidden");
+    regForm.classList.remove("hidden");
+    regEventSelect.focus();
+  });
+
+  toggleOrganizerBtn.addEventListener("click", () => {
+    organizerPanel.classList.toggle("hidden");
+    renderOrganizerTable();
+  });
+
+  exportCsvBtn.addEventListener("click", () => {
+    const regs = getSavedRegistrations();
+    if (regs.length === 0) return;
+    const headers = ["PassID", "Event", "TeamName", "TeamSize", "Leader", "Email", "Phone", "College", "Timestamp"];
+    const rows = regs.map((r) =>
+      [r.passId, r.eventName, r.teamName, r.teamSize, r.leaderName, r.email, r.phone, r.college, r.timestamp]
+        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+        .join(",")
+    );
+    const csv = [headers.join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "robofiesta_2026_registrations.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  clearRegsBtn.addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEY);
+    renderOrganizerTable();
+  });
+
+  populateEventDropdown();
   renderEvents();
   renderSchedule();
+  renderOrganizerTable();
 });

@@ -171,10 +171,114 @@
       <div id="schedule-list" class="schedule-list" role="tabpanel" aria-live="polite"></div>
     </section>
 
+    <!-- Registration Form & Organizer View -->
     <section id="register" class="section container">
-      <p class="eyebrow">// SIGN UP IN 60 SECONDS</p>
-      <h2>Quick Registration</h2>
-      <p class="muted">Registration form with live validation &amp; organizer view coming in Commit #4.</p>
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">// SIGN UP IN 60 SECONDS</p>
+          <h2>Quick Team Registration</h2>
+          <p class="muted">Complete the form below to lock your slot. Instant confirmation ID generated on submit.</p>
+        </div>
+      </div>
+
+      <div class="register-layout">
+        <form id="registration-form" class="reg-form" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="reg-event">Select Event / Session *</label>
+              <select id="reg-event" name="eventId" class="input-control" required>
+                <option value="">-- Choose an Event --</option>
+              </select>
+              <span class="error-msg" id="err-event" aria-live="polite"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-team">Team Name *</label>
+              <input type="text" id="reg-team" name="teamName" class="input-control" placeholder="e.g., CyberTitans" required minlength="2" />
+              <span class="error-msg" id="err-team" aria-live="polite"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-leader">Team Leader Full Name *</label>
+              <input type="text" id="reg-leader" name="leaderName" class="input-control" placeholder="e.g., Ananya Rao" required minlength="2" />
+              <span class="error-msg" id="err-leader" aria-live="polite"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-email">Email Address *</label>
+              <input type="email" id="reg-email" name="email" class="input-control" placeholder="you@college.edu" required />
+              <span class="error-msg" id="err-email" aria-live="polite"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-phone">Phone Number (10 digits) *</label>
+              <input type="tel" id="reg-phone" name="phone" class="input-control" placeholder="9876543210" required pattern="[0-9]{10}" />
+              <span class="error-msg" id="err-phone" aria-live="polite"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-size">Team Size *</label>
+              <select id="reg-size" name="teamSize" class="input-control" required>
+                <option value="1">1 Member (Solo)</option>
+                <option value="2" selected>2 Members</option>
+                <option value="3">3 Members</option>
+                <option value="4">4 Members</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top: 1rem;">
+            <label for="reg-college">College / Institution Name *</label>
+            <input type="text" id="reg-college" name="college" class="input-control" placeholder="e.g., RV Institute of Technology & Management" required minlength="3" />
+            <span class="error-msg" id="err-college" aria-live="polite"></span>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Confirm Registration</button>
+            <button type="button" id="toggle-organizer-btn" class="btn btn-outline">
+              Organizer View (<span id="reg-count">0</span>)
+            </button>
+          </div>
+        </form>
+
+        <!-- Confirmation Receipt Card -->
+        <div id="reg-confirmation" class="confirmation-card hidden" role="status" aria-live="polite">
+          <div class="confirm-badge">✓ REGISTRATION CONFIRMED</div>
+          <h3>You're locked in for RoboFiesta 2026!</h3>
+          <p class="muted">Save your pass ID below for Day 1 check-in and bot safety inspection.</p>
+          <div class="receipt-box" id="receipt-details"></div>
+          <button type="button" id="register-another-btn" class="btn btn-outline">Register Another Team</button>
+        </div>
+      </div>
+
+      <!-- Organizer Registrations Drawer -->
+      <div id="organizer-panel" class="organizer-panel hidden">
+        <div class="organizer-header">
+          <div>
+            <p class="eyebrow">// ORGANIZER DASHBOARD (LOCAL STORAGE)</p>
+            <h3>Saved Registrations</h3>
+          </div>
+          <div class="organizer-actions">
+            <button type="button" id="export-csv-btn" class="btn btn-sm">Export CSV</button>
+            <button type="button" id="clear-regs-btn" class="btn btn-outline btn-xs">Clear All</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th>Pass ID</th>
+                <th>Event</th>
+                <th>Team</th>
+                <th>Leader</th>
+                <th>Phone</th>
+                <th>College</th>
+              </tr>
+            </thead>
+            <tbody id="organizer-tbody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <section id="sponsors" class="section container">
