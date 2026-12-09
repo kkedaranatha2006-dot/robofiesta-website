@@ -15,7 +15,6 @@
   <header class="site-header">
     <div class="container nav-wrapper">
       <a href="#home" class="brand" aria-label="RoboFiesta Home">
-        <!-- Original Mechanical Gear & Circuit Core Emblem -->
         <svg class="brand-svg" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
           <circle cx="16" cy="16" r="6" stroke="currentColor" stroke-width="2.4"/>
           <circle cx="16" cy="16" r="2.2" fill="var(--highlight)"/>
@@ -35,6 +34,11 @@
               ☀️ Light
             </button>
           </li>
+          <li>
+            <button type="button" id="organizer-login-nav-btn" class="theme-btn">
+              🔒 Organizer Login
+            </button>
+          </li>
           <li><a href="#register" class="btn btn-sm">Register</a></li>
         </ul>
       </nav>
@@ -45,13 +49,12 @@
     <section id="home" class="hero">
       <div class="container hero-grid">
         <div>
-          <p class="badge">[PLACEHOLDER: DEC 18–19, 2026 • MAIN CAMPUS ARENA]</p>
+          <p class="badge">DEC 18–19, 2026 • MAIN CAMPUS ARENA, BENGALURU</p>
           <h1>BUILT <span class="accent">DIFFERENTLY.</span></h1>
           <p class="hero-sub">
             The annual collegiate robotics showcase—autonomous bots, combat arenas, and live interactive sessions. Register in under a minute.
           </p>
 
-          <!-- Live Countdown Timer (Bonus) -->
           <div class="countdown-box" aria-label="Countdown to RoboFiesta opening">
             <p class="countdown-label">// LAUNCH COUNTDOWN</p>
             <div class="countdown-grid" id="countdown" aria-live="off">
@@ -68,7 +71,6 @@
           </div>
         </div>
 
-        <!-- Original 6-DOF Robotic Arm Blueprint Visual -->
         <div class="hero-visual" aria-hidden="true">
           <div class="telemetry-card">
             <div class="telemetry-top">
@@ -90,7 +92,7 @@
             </svg>
             <div class="telemetry-stats">
               <div><small>EVENTS</small><strong>11</strong></div>
-              <div><small>PRIZE POOL</small><strong>₹1.3L+</strong></div>
+              <div><small>PRIZE POOL</small><strong>₹1.4L+</strong></div>
               <div><small>FEST DAYS</small><strong>2</strong></div>
             </div>
           </div>
@@ -125,7 +127,7 @@
       <div id="events-grid" class="events-grid" aria-live="polite"></div>
     </section>
 
-    <!-- Accessible Event Detail Modal -->
+    <!-- Accessible Event Detail Modal (Public) -->
     <dialog id="event-modal" class="modal" aria-labelledby="modal-title">
       <div class="modal-content">
         <div class="modal-header">
@@ -141,17 +143,13 @@
             <strong id="modal-team"></strong>
           </div>
           <div class="meta-box">
-            <span class="meta-label">Registered Teams</span>
-            <strong id="modal-reg-count">0</strong>
-          </div>
-          <div class="meta-box">
             <span class="meta-label">Event Lead</span>
             <strong id="modal-contact"></strong>
           </div>
         </div>
 
         <div class="prize-breakdown">
-          <h4>Prize Breakdown</h4>
+          <h4>Prize Distribution</h4>
           <div class="prize-grid">
             <div class="prize-pill"><span>🥇 1st Prize</span><strong id="modal-prize-1"></strong></div>
             <div class="prize-pill"><span>🥈 2nd Prize</span><strong id="modal-prize-2"></strong></div>
@@ -167,6 +165,33 @@
         <div class="modal-footer">
           <button type="button" id="modal-register-btn" class="btn btn-primary">Register for this Event</button>
         </div>
+      </div>
+    </dialog>
+
+    <!-- Organizer Login Modal -->
+    <dialog id="organizer-login-modal" class="modal" aria-labelledby="org-login-title">
+      <div class="modal-content">
+        <div class="modal-header">
+          <span class="tag">Restricted Access</span>
+          <button type="button" id="close-login-modal" class="icon-btn" aria-label="Close login">&times;</button>
+        </div>
+        <h3 id="org-login-title">Organizer Portal Login</h3>
+        <p class="muted">Authorized fest organizers only. View cross-device registrations and event counts.</p>
+
+        <form id="organizer-login-form" class="login-form" novalidate>
+          <div class="form-group">
+            <label for="org-username">Organizer Username</label>
+            <input type="text" id="org-username" class="input-control" placeholder="admin" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="org-password">Password</label>
+            <input type="password" id="org-password" class="input-control" placeholder="••••••••" required autocomplete="current-password" />
+          </div>
+          <span id="org-login-error" class="error-msg" aria-live="polite"></span>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Unlock Organizer Dashboard</button>
+          </div>
+        </form>
       </div>
     </dialog>
 
@@ -190,7 +215,7 @@
       <div id="schedule-list" class="schedule-list" role="tabpanel" aria-live="polite"></div>
     </section>
 
-    <!-- Registration Form & Organizer View -->
+    <!-- Public Registration Form (No Organizer View button here) -->
     <section id="register" class="section container">
       <div class="section-header">
         <div>
@@ -244,7 +269,6 @@
             </div>
           </div>
 
-          <!-- Dynamic Additional Team Members Container -->
           <div id="team-members-container" class="members-section hidden" aria-live="polite"></div>
 
           <div class="form-group" style="margin-top: 1rem;">
@@ -254,14 +278,10 @@
           </div>
 
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Confirm Registration</button>
-            <button type="button" id="toggle-organizer-btn" class="btn btn-outline">
-              Organizer View (<span id="reg-count">0</span>)
-            </button>
+            <button type="submit" id="reg-submit-btn" class="btn btn-primary">Confirm Registration</button>
           </div>
         </form>
 
-        <!-- Confirmation Receipt Card -->
         <div id="reg-confirmation" class="confirmation-card hidden" role="status" aria-live="polite">
           <div class="confirm-badge">✓ REGISTRATION CONFIRMED</div>
           <h3>You're locked in for RoboFiesta 2026!</h3>
@@ -270,23 +290,31 @@
           <button type="button" id="register-another-btn" class="btn btn-outline">Register Another Team</button>
         </div>
       </div>
+    </section>
 
-      <!-- Organizer Registrations Drawer -->
-      <div id="organizer-panel" class="organizer-panel hidden">
+    <!-- Organizer-Only Dashboard (Hidden until Organizer Logs In) -->
+    <section id="organizer-dashboard" class="section container hidden" aria-label="Organizer Dashboard">
+      <div class="organizer-panel">
         <div class="organizer-header">
           <div>
-            <p class="eyebrow">// ORGANIZER DASHBOARD (LOCAL STORAGE)</p>
-            <h3>Registered Candidates &amp; Events</h3>
+            <p class="eyebrow" id="org-sync-badge">// ORGANIZER DASHBOARD • AUTHENTICATED</p>
+            <h2>Registered Events &amp; Teams (<span id="org-total-count">0</span>)</h2>
           </div>
           <div class="organizer-actions">
             <label for="organizer-event-filter" class="sr-only">Filter registrations by event</label>
             <select id="organizer-event-filter" class="input-control org-filter">
               <option value="all">All Events</option>
             </select>
+            <button type="button" id="refresh-regs-btn" class="btn btn-outline btn-xs">↻ Sync</button>
             <button type="button" id="export-csv-btn" class="btn btn-sm">Export CSV</button>
             <button type="button" id="clear-regs-btn" class="btn btn-outline btn-xs">Clear All</button>
+            <button type="button" id="organizer-logout-btn" class="btn btn-outline btn-xs">Logout</button>
           </div>
         </div>
+
+        <!-- Organizer-Only Per-Event Team Count Summary -->
+        <div id="org-event-counts" class="org-event-counts"></div>
+
         <div class="table-wrap">
           <table class="reg-table">
             <thead>
@@ -311,29 +339,29 @@
         <div>
           <p class="eyebrow">// BACKED BY INNOVATORS</p>
           <h2>Official Sponsors &amp; Partners</h2>
-          <p class="muted">All partner slots below are clearly marked for easy replacement by the organizing team.</p>
+          <p class="muted">Partnering with hardware leaders and robotics communities across India.</p>
         </div>
       </div>
 
       <div class="sponsors-grid">
         <div class="sponsor-card">
           <span class="sponsor-tier">Title Sponsor</span>
-          <h3>[PLACEHOLDER: Apex Robotics Labs]</h3>
+          <h3>Apex Robotics Labs</h3>
           <p class="muted">Autonomous Hardware &amp; Actuators</p>
         </div>
         <div class="sponsor-card">
           <span class="sponsor-tier">Powered By</span>
-          <h3>[PLACEHOLDER: VoltCore Systems]</h3>
+          <h3>VoltCore Systems</h3>
           <p class="muted">LiPo Battery &amp; Power Electronics</p>
         </div>
         <div class="sponsor-card">
           <span class="sponsor-tier">Hardware Partner</span>
-          <h3>[PLACEHOLDER: CircuitForge India]</h3>
+          <h3>CircuitForge India</h3>
           <p class="muted">Microcontrollers &amp; Sensor Kits</p>
         </div>
         <div class="sponsor-card">
           <span class="sponsor-tier">Cloud &amp; AI Partner</span>
-          <h3>[PLACEHOLDER: NeuroEdge Cloud]</h3>
+          <h3>NeuroEdge Cloud</h3>
           <p class="muted">Edge AI Compute Credits</p>
         </div>
       </div>
@@ -353,7 +381,7 @@
             </details>
             <details class="faq-item">
               <summary>Is there a registration fee per team?</summary>
-              <p>[PLACEHOLDER: ₹300 per team for arena events; ₹150 for interactive workshops. Fee payment is collected at the Day 1 check-in desk.]</p>
+              <p>₹300 per team for arena events; ₹150 for interactive workshops. Fee payment is collected at the Day 1 check-in desk.</p>
             </details>
             <details class="faq-item">
               <summary>Will power outlets and soldering stations be provided?</summary>
@@ -376,19 +404,19 @@
 
           <div class="contact-card">
             <span class="meta-label">Venue</span>
-            <strong>[PLACEHOLDER: Main Engineering Campus Auditorium &amp; Robotics Arena, Bengaluru]</strong>
+            <strong>Main Engineering Campus Auditorium &amp; Robotics Arena, Bengaluru</strong>
           </div>
           <div class="contact-card">
             <span class="meta-label">Fest Coordinator</span>
-            <strong>[PLACEHOLDER: Pratyush Sharma • +91-98000-11223]</strong>
+            <strong>Pratyush Sharma • +91-98000-11223</strong>
           </div>
           <div class="contact-card">
             <span class="meta-label">Registration Helpdesk</span>
-            <strong>[PLACEHOLDER: robofiesta2026@college.edu]</strong>
+            <strong>robofiesta2026@college.edu</strong>
           </div>
           <div class="contact-card">
             <span class="meta-label">Pit &amp; Safety Lead</span>
-            <strong>[PLACEHOLDER: Riya Nair • +91-98000-44556]</strong>
+            <strong>Riya Nair • +91-98000-44556</strong>
           </div>
         </aside>
       </div>
@@ -398,7 +426,7 @@
   <footer class="site-footer">
     <div class="container footer-flex">
       <p>&copy; 2026 RoboFiesta. Built with original robotics artwork.</p>
-      <p>[PLACEHOLDER: Robotics Club • All Rights Reserved]</p>
+      <p>*Sample fest dates, sponsors &amp; contacts configurable in data/events.json.</p>
     </div>
   </footer>
 

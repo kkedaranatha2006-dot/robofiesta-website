@@ -1,54 +1,46 @@
 let EVENTS_DATA = [];
 let SCHEDULE_DATA = { day1: [], day2: [] };
+let ORGANIZER_REGS = [];
 let activeCategory = "all";
 let activeDay = "day1";
 
 const STORAGE_KEY = "robofiesta_2026_registrations";
 const THEME_KEY = "robofiesta_2026_theme";
+const ORG_AUTH_KEY = "robofiesta_2026_org_auth";
 
-function getSavedRegistrations() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-  } catch {
-    return [];
-  }
+function getLocalRegs() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { return []; }
 }
 
-function saveRegistration(entry) {
-  const list = getSavedRegistrations();
+function saveLocalReg(entry) {
+  const list = getLocalRegs();
   list.unshift(entry);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-  return list;
 }
 
-function getEventRegCount(eventId) {
-  return getSavedRegistrations().filter((r) => r.eventId === eventId).length;
+function getOrgCredentials() {
+  try { return JSON.parse(sessionStorage.getItem(ORG_AUTH_KEY)); }
+  catch { return null; }
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  // --- Dark / Light Mode Toggle (Bonus) ---
+  // --- Dark / Light Mode Toggle ---
   const themeToggle = document.getElementById("theme-toggle");
 
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem(THEME_KEY, theme);
-    if (theme === "light") {
-      themeToggle.textContent = "🌙 Dark";
-      themeToggle.setAttribute("aria-label", "Switch to dark mode");
-    } else {
-      themeToggle.textContent = "☀️ Light";
-      themeToggle.setAttribute("aria-label", "Switch to light mode");
-    }
+    themeToggle.textContent = theme === "light" ? "🌙 Dark" : "☀️ Light";
+    themeToggle.setAttribute("aria-label", theme === "light" ? "Switch to dark mode" : "Switch to light mode");
   }
 
   applyTheme(localStorage.getItem(THEME_KEY) || "dark");
-
   themeToggle.addEventListener("click", () => {
-    const current = document.documentElement.getAttribute("data-theme");
-    applyTheme(current === "dark" ? "light" : "dark");
+    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
   });
 
-  // --- Load Events, Interactive Sessions & Schedule from JSON ---
+  // --- Load Events & Schedule from JSON ---
   try {
     const res = await fetch("data/events.json");
     const data = await res.json();
@@ -63,21 +55,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function updateCountdown() {
     const diff = Math.max(0, targetDate - Date.now());
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-    const mins = Math.floor((diff / (1000 * 60)) % 60);
-    const secs = Math.floor((diff / 1000) % 60);
-
-    document.getElementById("cd-days").textContent = String(days).padStart(2, "0");
-    document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
-    document.getElementById("cd-mins").textContent = String(mins).padStart(2, "0");
-    document.getElementById("cd-secs").textContent = String(secs).padStart(2, "0");
+    document.getElementById("cd-days").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+    document.getElementById("cd-hours").textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
+    document.getElementById("cd-mins").textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
+    document.getElementById("cd-secs").textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
   }
 
   updateCountdown();
   setInterval(updateCountdown, 1000);
 
-  // --- Events & Interactive Sessions Grid ---
+  // --- DOM References ---
   const grid = document.getElementById("events-grid");
   const searchInput = document.getElementById("event-search");
   const pills = document.querySelectorAll(".pill");
@@ -103,7 +90,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // Dynamically match Team Size options to selected event's minTeam..maxTeam
   function updateTeamSizeOptions(eventId) {
     const ev = EVENTS_DATA.find((item) => item.id === eventId);
     regSizeSelect.innerHTML = "";
@@ -122,11 +108,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       opt.textContent = i === 1 ? "1 Member (Solo)" : `${i} Members`;
       regSizeSelect.appendChild(opt);
     }
-
     renderMemberInputs(Number(regSizeSelect.value));
   }
 
-  // Dynamically render inputs for Member 2..N
   function renderMemberInputs(teamSize) {
     if (!teamSize || teamSize <= 1) {
       membersContainer.innerHTML = "";
@@ -142,24 +126,24 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="member-row">
           <div class="form-group">
             <label for="member-name-${i}">Member ${i} Full Name *</label>
-            <input type="text" id="member-name-${i}" class="input-control member-name-input" placeholder="e.g., Rohan Verma" required />
+            <input type="text" id="member-name-${i}" class="input-control" placeholder="e.g., Rohan Verma" required />
             <span class="error-msg" id="err-member-name-${i}" aria-live="polite"></span>
           </div>
           <div class="form-group">
             <label for="member-detail-${i}">Member ${i} Email or College ID *</label>
-            <input type="text" id="member-detail-${i}" class="input-control member-detail-input" placeholder="e.g., rohan@college.edu or USN" required />
+            <input type="text" id="member-detail-${i}" class="input-control" placeholder="e.g., rohan@college.edu or USN" required />
             <span class="error-msg" id="err-member-detail-${i}" aria-live="polite"></span>
           </div>
         </div>
       `;
     }
-
     membersContainer.innerHTML = html;
   }
 
   regEventSelect.addEventListener("change", () => updateTeamSizeOptions(regEventSelect.value));
   regSizeSelect.addEventListener("change", () => renderMemberInputs(Number(regSizeSelect.value)));
 
+  // --- Render Public Event Cards (1st / 2nd / 3rd Prizes, No Registered Count) ---
   function renderEvents() {
     const query = searchInput.value.trim().toLowerCase();
     const filtered = EVENTS_DATA.filter((ev) => {
@@ -177,30 +161,30 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     grid.innerHTML = filtered
-      .map((ev) => {
-        const regCount = getEventRegCount(ev.id);
-        return `
+      .map(
+        (ev) => `
         <article class="event-card">
           <div>
-            <div class="card-top-row">
-              <span class="tag">${ev.category === "session" ? "Interactive Session" : ev.category}</span>
-              <span class="reg-count-pill">Teams: ${regCount}</span>
-            </div>
+            <span class="tag">${ev.category === "session" ? "Interactive Session" : ev.category}</span>
             <h3>${ev.name}</h3>
             <p class="muted">${ev.summary}</p>
           </div>
           <div>
-            <div class="card-stats">
-              <span>${ev.teamSize}</span>
-              <strong>${ev.prize}</strong>
+            <div class="card-prizes" aria-label="Prize distribution">
+              <div class="card-prize-item"><span>🥇 1st</span><strong>${ev.prizes.first}</strong></div>
+              <div class="card-prize-item"><span>🥈 2nd</span><strong>${ev.prizes.second}</strong></div>
+              <div class="card-prize-item"><span>🥉 3rd</span><strong>${ev.prizes.third}</strong></div>
             </div>
-            <button type="button" class="btn btn-outline" style="width:100%; margin-top:0.85rem;" data-open-id="${ev.id}">
-              View Rules &amp; Prizes
+            <div class="card-stats">
+              <span>Team Size: ${ev.teamSize}</span>
+            </div>
+            <button type="button" class="btn btn-outline" style="width:100%; margin-top:0.75rem;" data-open-id="${ev.id}">
+              View Rules &amp; Details
             </button>
           </div>
         </article>
-      `;
-      })
+      `
+      )
       .join("");
   }
 
@@ -213,16 +197,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("modal-title").textContent = ev.name;
     document.getElementById("modal-desc").textContent = ev.summary;
     document.getElementById("modal-team").textContent = ev.teamSize;
-    document.getElementById("modal-reg-count").textContent = `${getEventRegCount(ev.id)} Team(s)`;
     document.getElementById("modal-contact").textContent = ev.contact;
-
-    document.getElementById("modal-prize-1").textContent = ev.prizes?.first || ev.prize;
-    document.getElementById("modal-prize-2").textContent = ev.prizes?.second || "[PLACEHOLDER: TBA]";
-    document.getElementById("modal-prize-3").textContent = ev.prizes?.third || "[PLACEHOLDER: TBA]";
-
-    document.getElementById("modal-rules-list").innerHTML = ev.rules
-      .map((rule) => `<li>${rule}</li>`)
-      .join("");
+    document.getElementById("modal-prize-1").textContent = ev.prizes.first;
+    document.getElementById("modal-prize-2").textContent = ev.prizes.second;
+    document.getElementById("modal-prize-3").textContent = ev.prizes.third;
+    document.getElementById("modal-rules-list").innerHTML = ev.rules.map((r) => `<li>${r}</li>`).join("");
 
     modalRegisterBtn.dataset.eventId = ev.id;
     modal.showModal();
@@ -244,10 +223,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   searchInput.addEventListener("input", renderEvents);
   closeModalBtn.addEventListener("click", () => modal.close());
-
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) modal.close();
-  });
+  modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
 
   modalRegisterBtn.addEventListener("click", () => {
     const selectedId = modalRegisterBtn.dataset.eventId;
@@ -277,9 +253,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             <h3>${item.title}</h3>
             <p class="schedule-venue">${item.venue}</p>
           </div>
-          <div>
-            <span class="tag">${item.tag}</span>
-          </div>
+          <div><span class="tag">${item.tag}</span></div>
         </article>
       `
       )
@@ -299,17 +273,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
-  // --- Registration Form Validation & Organizer View ---
+  // --- Public Registration Form Submission (Syncs to Cloud API + Local Fallback) ---
   const regForm = document.getElementById("registration-form");
+  const regSubmitBtn = document.getElementById("reg-submit-btn");
   const regConfirmation = document.getElementById("reg-confirmation");
   const receiptDetails = document.getElementById("receipt-details");
   const registerAnotherBtn = document.getElementById("register-another-btn");
-  const toggleOrganizerBtn = document.getElementById("toggle-organizer-btn");
-  const organizerPanel = document.getElementById("organizer-panel");
-  const organizerTbody = document.getElementById("organizer-tbody");
-  const regCountEl = document.getElementById("reg-count");
-  const exportCsvBtn = document.getElementById("export-csv-btn");
-  const clearRegsBtn = document.getElementById("clear-regs-btn");
 
   function setFieldError(inputId, errId, message) {
     const input = document.getElementById(inputId);
@@ -325,46 +294,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return true;
   }
 
-  function getFilteredRegistrations() {
-    const allRegs = getSavedRegistrations();
-    const filterVal = orgEventFilter.value;
-    if (filterVal === "all") return allRegs;
-    return allRegs.filter((r) => r.eventId === filterVal);
-  }
-
-  function renderOrganizerTable() {
-    const allRegs = getSavedRegistrations();
-    const filteredRegs = getFilteredRegistrations();
-    regCountEl.textContent = allRegs.length;
-
-    if (filteredRegs.length === 0) {
-      organizerTbody.innerHTML = `<tr><td colspan="6" class="muted">No registrations found for this filter.</td></tr>`;
-      return;
-    }
-
-    organizerTbody.innerHTML = filteredRegs
-      .map((r) => {
-        const extraMembers =
-          r.members && r.members.length > 0
-            ? `<br><small class="muted">+ ${r.members.map((m) => `${m.name} (${m.detail})`).join(", ")}</small>`
-            : "";
-        return `
-        <tr>
-          <td><strong>${r.passId}</strong></td>
-          <td>${r.eventName}</td>
-          <td>${r.teamName} (${r.teamSize})</td>
-          <td>${r.leaderName}${extraMembers}</td>
-          <td>${r.phone}</td>
-          <td>${r.college}</td>
-        </tr>
-      `;
-      })
-      .join("");
-  }
-
-  orgEventFilter.addEventListener("change", renderOrganizerTable);
-
-  regForm.addEventListener("submit", (e) => {
+  regForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     const eventId = regEventSelect.value.trim();
@@ -379,23 +309,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const vSize = setFieldError("reg-size", "err-size", teamSize >= 1 ? "" : "Select a valid team size.");
     const vTeam = setFieldError("reg-team", "err-team", teamName.length >= 2 ? "" : "Enter a team name (min 2 chars).");
     const vLeader = setFieldError("reg-leader", "err-leader", leaderName.length >= 2 ? "" : "Enter the leader's full name.");
-    const vEmail = setFieldError(
-      "reg-email",
-      "err-email",
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "" : "Enter a valid email address."
-    );
-    const vPhone = setFieldError(
-      "reg-phone",
-      "err-phone",
-      /^\d{10}$/.test(phone) ? "" : "Enter a valid 10-digit phone number."
-    );
-    const vCollege = setFieldError(
-      "reg-college",
-      "err-college",
-      college.length >= 3 ? "" : "Enter your college or institution name."
-    );
+    const vEmail = setFieldError("reg-email", "err-email", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "" : "Enter a valid email address.");
+    const vPhone = setFieldError("reg-phone", "err-phone", /^\d{10}$/.test(phone) ? "" : "Enter a valid 10-digit phone number.");
+    const vCollege = setFieldError("reg-college", "err-college", college.length >= 3 ? "" : "Enter your college or institution name.");
 
-    // Validate dynamic additional members
     let vMembers = true;
     const members = [];
     for (let i = 2; i <= teamSize; i++) {
@@ -410,9 +327,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!(vEvent && vSize && vTeam && vLeader && vEmail && vPhone && vCollege && vMembers)) return;
 
     const matchedEvent = EVENTS_DATA.find((ev) => ev.id === eventId);
-    const passId = "RF26-" + Math.floor(1000 + Math.random() * 9000);
     const entry = {
-      passId,
+      passId: "RF26-" + Math.floor(1000 + Math.random() * 9000),
       eventId,
       eventName: matchedEvent ? matchedEvent.name : eventId,
       teamName,
@@ -425,9 +341,23 @@ document.addEventListener("DOMContentLoaded", async () => {
       timestamp: new Date().toLocaleString()
     };
 
-    saveRegistration(entry);
-    renderOrganizerTable();
-    renderEvents();
+    regSubmitBtn.disabled = true;
+    regSubmitBtn.textContent = "Submitting...";
+
+    // Always save locally as backup, and push to Cloud API for cross-device organizer sync
+    saveLocalReg(entry);
+    try {
+      await fetch("/api/registrations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(entry)
+      });
+    } catch {
+      // Fallback gracefully if running offline
+    }
+
+    regSubmitBtn.disabled = false;
+    regSubmitBtn.textContent = "Confirm Registration";
 
     const membersReceipt =
       members.length > 0
@@ -447,6 +377,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     updateTeamSizeOptions("");
     regForm.classList.add("hidden");
     regConfirmation.classList.remove("hidden");
+
+    if (getOrgCredentials()) await loadOrganizerData();
   });
 
   registerAnotherBtn.addEventListener("click", () => {
@@ -455,13 +387,154 @@ document.addEventListener("DOMContentLoaded", async () => {
     regEventSelect.focus();
   });
 
-  toggleOrganizerBtn.addEventListener("click", () => {
-    organizerPanel.classList.toggle("hidden");
-    renderOrganizerTable();
+  // --- Organizer Login & Protected Dashboard ---
+  const orgLoginNavBtn = document.getElementById("organizer-login-nav-btn");
+  const orgLoginModal = document.getElementById("organizer-login-modal");
+  const closeLoginModalBtn = document.getElementById("close-login-modal");
+  const orgLoginForm = document.getElementById("organizer-login-form");
+  const orgLoginError = document.getElementById("org-login-error");
+  const orgDashboard = document.getElementById("organizer-dashboard");
+  const orgSyncBadge = document.getElementById("org-sync-badge");
+  const orgTotalCount = document.getElementById("org-total-count");
+  const orgEventCounts = document.getElementById("org-event-counts");
+  const organizerTbody = document.getElementById("organizer-tbody");
+  const refreshRegsBtn = document.getElementById("refresh-regs-btn");
+  const exportCsvBtn = document.getElementById("export-csv-btn");
+  const clearRegsBtn = document.getElementById("clear-regs-btn");
+  const orgLogoutBtn = document.getElementById("organizer-logout-btn");
+
+  async function loadOrganizerData() {
+    const creds = getOrgCredentials();
+    if (!creds) return;
+
+    try {
+      const res = await fetch("/api/registrations", {
+        headers: {
+          "x-organizer-user": creds.username,
+          "x-organizer-pass": creds.password
+        }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.mode === "cloud") {
+          ORGANIZER_REGS = data.registrations || [];
+          orgSyncBadge.textContent = "// ORGANIZER DASHBOARD • LIVE CLOUD SYNC (ALL DEVICES)";
+        } else {
+          ORGANIZER_REGS = getLocalRegs();
+          orgSyncBadge.textContent = "// ORGANIZER DASHBOARD • LOCAL MODE (CONNECT REDIS FOR CLOUD)";
+        }
+      } else {
+        ORGANIZER_REGS = getLocalRegs();
+      }
+    } catch {
+      ORGANIZER_REGS = getLocalRegs();
+    }
+
+    renderOrganizerDashboard();
+  }
+
+  function getFilteredOrgRegs() {
+    const filterVal = orgEventFilter.value;
+    return filterVal === "all" ? ORGANIZER_REGS : ORGANIZER_REGS.filter((r) => r.eventId === filterVal);
+  }
+
+  function renderOrganizerDashboard() {
+    orgTotalCount.textContent = ORGANIZER_REGS.length;
+
+    // Event-wise team count chips (visible only to logged-in organizer)
+    orgEventCounts.innerHTML = EVENTS_DATA.map((ev) => {
+      const count = ORGANIZER_REGS.filter((r) => r.eventId === ev.id).length;
+      return `<div class="org-event-chip"><span>${ev.name}</span><strong>${count}</strong></div>`;
+    }).join("");
+
+    const filtered = getFilteredOrgRegs();
+    if (filtered.length === 0) {
+      organizerTbody.innerHTML = `<tr><td colspan="6" class="muted">No teams registered for this filter yet.</td></tr>`;
+      return;
+    }
+
+    organizerTbody.innerHTML = filtered
+      .map((r) => {
+        const extraMembers =
+          r.members && r.members.length > 0
+            ? `<br><small class="muted">+ ${r.members.map((m) => `${m.name} (${m.detail})`).join(", ")}</small>`
+            : "";
+        return `
+        <tr>
+          <td><strong>${r.passId}</strong></td>
+          <td>${r.eventName}</td>
+          <td>${r.teamName} (${r.teamSize})</td>
+          <td>${r.leaderName}${extraMembers}</td>
+          <td>${r.phone}</td>
+          <td>${r.college}</td>
+        </tr>
+      `;
+      })
+      .join("");
+  }
+
+  function unlockOrganizerUI() {
+    orgDashboard.classList.remove("hidden");
+    orgLoginNavBtn.textContent = "🔓 Organizer Portal";
+    loadOrganizerData();
+  }
+
+  orgLoginNavBtn.addEventListener("click", () => {
+    if (getOrgCredentials()) {
+      orgDashboard.scrollIntoView({ behavior: "smooth" });
+      loadOrganizerData();
+    } else {
+      orgLoginError.textContent = "";
+      orgLoginModal.showModal();
+    }
   });
 
+  closeLoginModalBtn.addEventListener("click", () => orgLoginModal.close());
+  orgLoginModal.addEventListener("click", (e) => { if (e.target === orgLoginModal) orgLoginModal.close(); });
+
+  orgLoginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const username = document.getElementById("org-username").value.trim();
+    const password = document.getElementById("org-password").value;
+    orgLoginError.textContent = "";
+
+    let authorized = false;
+    try {
+      const res = await fetch("/api/registrations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "login", username, password })
+      });
+      authorized = res.ok;
+    } catch {
+      // Offline local fallback matching default demo credentials
+      authorized = username === "admin" && password === "robofiesta2026";
+    }
+
+    if (!authorized) {
+      orgLoginError.textContent = "Invalid organizer username or password.";
+      return;
+    }
+
+    sessionStorage.setItem(ORG_AUTH_KEY, JSON.stringify({ username, password }));
+    orgLoginForm.reset();
+    orgLoginModal.close();
+    unlockOrganizerUI();
+    orgDashboard.scrollIntoView({ behavior: "smooth" });
+  });
+
+  orgLogoutBtn.addEventListener("click", () => {
+    sessionStorage.removeItem(ORG_AUTH_KEY);
+    ORGANIZER_REGS = [];
+    orgDashboard.classList.add("hidden");
+    orgLoginNavBtn.textContent = "🔒 Organizer Login";
+  });
+
+  orgEventFilter.addEventListener("change", renderOrganizerDashboard);
+  refreshRegsBtn.addEventListener("click", loadOrganizerData);
+
   exportCsvBtn.addEventListener("click", () => {
-    const regs = getFilteredRegistrations();
+    const regs = getFilteredOrgRegs();
     if (regs.length === 0) return;
     const headers = ["PassID", "Event", "TeamName", "TeamSize", "Leader", "AdditionalMembers", "Email", "Phone", "College", "Timestamp"];
     const rows = regs.map((r) => {
@@ -480,14 +553,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     URL.revokeObjectURL(url);
   });
 
-  clearRegsBtn.addEventListener("click", () => {
+  clearRegsBtn.addEventListener("click", async () => {
+    const creds = getOrgCredentials();
+    if (!creds) return;
     localStorage.removeItem(STORAGE_KEY);
-    renderOrganizerTable();
-    renderEvents();
+    try {
+      await fetch("/api/registrations", {
+        method: "DELETE",
+        headers: {
+          "x-organizer-user": creds.username,
+          "x-organizer-pass": creds.password
+        }
+      });
+    } catch {}
+    await loadOrganizerData();
   });
 
   populateEventDropdowns();
   renderEvents();
   renderSchedule();
-  renderOrganizerTable();
+  if (getOrgCredentials()) unlockOrganizerUI();
 });
