@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RoboFiesta 2026 | Official Robotics Fest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -12,9 +15,15 @@
   <header class="site-header">
     <div class="container nav-wrapper">
       <a href="#home" class="brand" aria-label="RoboFiesta Home">
-        <span class="brand-mark" aria-hidden="true">⚡</span>
+        <svg class="brand-svg" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="4" y="8" width="24" height="18" rx="4" stroke="#00e5ff" stroke-width="2.5"/>
+          <circle cx="12" cy="17" r="2.5" fill="#ffb300"/>
+          <circle cx="20" cy="17" r="2.5" fill="#ffb300"/>
+          <path d="M16 3V8M10 3H22" stroke="#00e5ff" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
         <span>ROBO<strong>FIESTA</strong></span>
       </a>
+
       <nav aria-label="Primary Navigation">
         <ul class="nav-links">
           <li><a href="#events">Events</a></li>
@@ -28,15 +37,53 @@
 
   <main id="main-content">
     <section id="home" class="hero">
-      <div class="container">
-        <p class="badge">[PLACEHOLDER: DEC 18–19, 2026 • MAIN CAMPUS ARENA]</p>
-        <h1>BUILD. BATTLE. <span class="accent">AUTOMATE.</span></h1>
-        <p class="hero-sub">
-          The annual collegiate robotics showcase—autonomous bots, combat arenas, and live hardware challenges. Register in under a minute.
-        </p>
-        <div class="hero-actions">
-          <a href="#register" class="btn btn-primary">Register Now</a>
-          <a href="#events" class="btn btn-outline">Explore Events</a>
+      <div class="container hero-grid">
+        <div>
+          <p class="badge">[PLACEHOLDER: DEC 18–19, 2026 • MAIN CAMPUS ARENA]</p>
+          <h1>BUILD. BATTLE. <span class="accent">AUTOMATE.</span></h1>
+          <p class="hero-sub">
+            The annual collegiate robotics showcase—autonomous bots, combat arenas, and live interactive sessions. Register in under a minute.
+          </p>
+
+          <!-- Live Countdown Timer (Bonus) -->
+          <div class="countdown-box" aria-label="Countdown to RoboFiesta opening">
+            <p class="countdown-label">// LAUNCH COUNTDOWN</p>
+            <div class="countdown-grid" id="countdown" aria-live="off">
+              <div class="time-unit"><span id="cd-days">00</span><small>Days</small></div>
+              <div class="time-unit"><span id="cd-hours">00</span><small>Hours</small></div>
+              <div class="time-unit"><span id="cd-mins">00</span><small>Mins</small></div>
+              <div class="time-unit"><span id="cd-secs">00</span><small>Secs</small></div>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <a href="#register" class="btn btn-primary">Register Now</a>
+            <a href="#events" class="btn btn-outline">Explore Events</a>
+          </div>
+        </div>
+
+        <!-- Original Robotics Telemetry Card Visual -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="telemetry-card">
+            <div class="telemetry-top">
+              <span class="dot"></span>
+              <span>SYS_STATUS: ARENA_ONLINE • 2026</span>
+            </div>
+            <svg viewBox="0 0 220 150" class="bot-illustration" fill="none">
+              <rect x="20" y="20" width="180" height="110" rx="10" stroke="#263242" stroke-dasharray="4 4"/>
+              <circle cx="110" cy="75" r="38" stroke="#00e5ff" stroke-width="2" opacity="0.5"/>
+              <rect x="82" y="52" width="56" height="44" rx="8" fill="#131a23" stroke="#00e5ff" stroke-width="2.5"/>
+              <circle cx="98" cy="72" r="5" fill="#ffb300"/>
+              <circle cx="122" cy="72" r="5" fill="#ffb300"/>
+              <path d="M98 86H122" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M110 38V52M66 74H82M138 74H154" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <div class="telemetry-stats">
+              <div><small>EVENTS</small><strong>7+</strong></div>
+              <div><small>PRIZE POOL</small><strong>₹94K+</strong></div>
+              <div><small>TEAMS</small><strong>120+</strong></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -44,8 +91,8 @@
     <section id="events" class="section container">
       <div class="section-header">
         <div>
-          <p class="eyebrow">// ARENA LINEUP</p>
-          <h2>Featured Events</h2>
+          <p class="eyebrow">// ARENA LINEUP &amp; WORKSHOPS</p>
+          <h2>Events &amp; Interactive Sessions</h2>
         </div>
         <div class="event-controls">
           <label for="event-search" class="sr-only">Search events</label>
@@ -53,13 +100,14 @@
             type="search"
             id="event-search"
             class="input-control"
-            placeholder="Search events (e.g., combat, drone)..."
+            placeholder="Search events or workshops (e.g., combat, ROS2, drone)..."
           />
           <div class="filter-pills" role="group" aria-label="Filter events by category">
             <button type="button" class="pill active" data-category="all">All</button>
             <button type="button" class="pill" data-category="combat">Combat</button>
             <button type="button" class="pill" data-category="autonomous">Autonomous</button>
-            <button type="button" class="pill" data-category="aerial">Aerial &amp; Design</button>
+            <button type="button" class="pill" data-category="aerial">Aerial</button>
+            <button type="button" class="pill" data-category="session">Interactive Sessions</button>
           </div>
         </div>
       </div>
@@ -83,7 +131,7 @@
             <strong id="modal-team"></strong>
           </div>
           <div class="meta-box">
-            <span class="meta-label">Prize Pool</span>
+            <span class="meta-label">Prize / Perks</span>
             <strong id="modal-prize"></strong>
           </div>
           <div class="meta-box">
@@ -93,7 +141,7 @@
         </div>
 
         <div class="modal-rules">
-          <h4>Key Rules</h4>
+          <h4>Key Rules &amp; Guidelines</h4>
           <ul id="modal-rules-list"></ul>
         </div>
 
@@ -103,17 +151,34 @@
       </div>
     </dialog>
 
+    <!-- Day-by-Day Schedule -->
     <section id="schedule" class="section container">
-      <h2>Schedule</h2>
-      <p class="muted">Day-by-day timeline coming in Commit #3.</p>
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">// TIMELINE</p>
+          <h2>Fest Schedule</h2>
+        </div>
+        <div class="schedule-tabs" role="tablist" aria-label="Schedule by day">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-day="day1">
+            Day 1 • Dec 18
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-day="day2">
+            Day 2 • Dec 19
+          </button>
+        </div>
+      </div>
+
+      <div id="schedule-list" class="schedule-list" role="tabpanel" aria-live="polite"></div>
     </section>
 
     <section id="register" class="section container">
-      <h2>Register</h2>
-      <p class="muted">Registration form with validation coming in Commit #4.</p>
+      <p class="eyebrow">// SIGN UP IN 60 SECONDS</p>
+      <h2>Quick Registration</h2>
+      <p class="muted">Registration form with live validation &amp; organizer view coming in Commit #4.</p>
     </section>
 
     <section id="sponsors" class="section container">
+      <p class="eyebrow">// PARTNERS &amp; HELP</p>
       <h2>Sponsors &amp; FAQ</h2>
       <p class="muted">Sponsors, contact info, and FAQ coming in Commit #5.</p>
     </section>

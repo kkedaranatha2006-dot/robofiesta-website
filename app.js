@@ -1,93 +1,39 @@
-const EVENTS_DATA = [
-  {
-    id: "robowars",
-    name: "RoboWars 15kg",
-    category: "combat",
-    summary: "High-impact combat robotics inside a reinforced polycarbonate arena.",
-    teamSize: "2–4 Members",
-    prize: "[PLACEHOLDER: ₹25,000]",
-    contact: "[PLACEHOLDER: Aarav • +91-90000-00001]",
-    rules: [
-      "Maximum bot weight is 15 kg including battery and weapons.",
-      "No flame, liquid, or EMP weapons permitted.",
-      "Matches last 3 minutes; knockout or judge points decide the winner."
-    ]
-  },
-  {
-    id: "line-follower",
-    name: "HyperLine Autonomous",
-    category: "autonomous",
-    summary: "High-speed PID line-following bots navigating sharp loops and checkpoints.",
-    teamSize: "1–3 Members",
-    prize: "[PLACEHOLDER: ₹12,000]",
-    contact: "[PLACEHOLDER: Diya • +91-90000-00002]",
-    rules: [
-      "Bot must be fully autonomous with zero remote control.",
-      "Maximum footprint: 25 cm x 25 cm.",
-      "Fastest valid lap across 2 runs wins."
-    ]
-  },
-  {
-    id: "robosoccer",
-    name: "RoboSoccer 2v2",
-    category: "combat",
-    summary: "Fast-paced wireless bot football with custom kickers and tactical teamwork.",
-    teamSize: "2–4 Members",
-    prize: "[PLACEHOLDER: ₹15,000]",
-    contact: "[PLACEHOLDER: Rohan • +91-90000-00003]",
-    rules: [
-      "Two wireless bots per team; max weight 3 kg per bot.",
-      "Standard 5-minute halves with golden-goal tiebreaker.",
-      "Deliberate arena damage results in immediate disqualification."
-    ]
-  },
-  {
-    id: "micromouse",
-    name: "MazeRunner AI",
-    category: "autonomous",
-    summary: "Autonomous micromouse bots mapping and solving an unknown 16x16 maze.",
-    teamSize: "1–2 Members",
-    prize: "[PLACEHOLDER: ₹14,000]",
-    contact: "[PLACEHOLDER: Sneha • +91-90000-00004]",
-    rules: [
-      "Bots get 7 minutes total for exploration and speed runs.",
-      "Must stay within maze cell walls without climbing.",
-      "Shortest run from start cell to center goal wins."
-    ]
-  },
-  {
-    id: "drone-sprint",
-    name: "FPV Drone Sprint",
-    category: "aerial",
-    summary: "Precision obstacle-course racing for micro quadcopters in the netted dome.",
-    teamSize: "1–2 Members",
-    prize: "[PLACEHOLDER: ₹18,000]",
-    contact: "[PLACEHOLDER: Vikram • +91-90000-00005]",
-    rules: [
-      "Propeller guards are mandatory for all drones.",
-      "Max frame size: 5-inch class; 2.4GHz/5.8GHz bands only.",
-      "Pilot must complete 3 clean laps through all illuminated gates."
-    ]
-  },
-  {
-    id: "cad-clash",
-    name: "CAD Bot Design Sprint",
-    category: "aerial",
-    summary: "On-the-spot 3D mechanical assembly challenge for a mystery robotics problem.",
-    teamSize: "1–2 Members",
-    prize: "[PLACEHOLDER: ₹10,000]",
-    contact: "[PLACEHOLDER: Meera • +91-90000-00006]",
-    rules: [
-      "Problem statement revealed at the start of the 2-hour round.",
-      "Any CAD tool allowed (Fusion 360, SolidWorks, Onshape).",
-      "Judged on mechanical feasibility, weight optimization, and pitch."
-    ]
-  }
-];
-
+let EVENTS_DATA = [];
+let SCHEDULE_DATA = { day1: [], day2: [] };
 let activeCategory = "all";
+let activeDay = "day1";
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  // --- Load Events, Interactive Sessions & Schedule from JSON ---
+  try {
+    const res = await fetch("data/events.json");
+    const data = await res.json();
+    EVENTS_DATA = data.events || [];
+    SCHEDULE_DATA = data.schedule || { day1: [], day2: [] };
+  } catch (err) {
+    console.error("Failed to load data/events.json", err);
+  }
+
+  // --- Live Countdown Timer ---
+  const targetDate = new Date("2026-12-18T09:00:00+05:30").getTime();
+
+  function updateCountdown() {
+    const diff = Math.max(0, targetDate - Date.now());
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const mins = Math.floor((diff / (1000 * 60)) % 60);
+    const secs = Math.floor((diff / 1000) % 60);
+
+    document.getElementById("cd-days").textContent = String(days).padStart(2, "0");
+    document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
+    document.getElementById("cd-mins").textContent = String(mins).padStart(2, "0");
+    document.getElementById("cd-secs").textContent = String(secs).padStart(2, "0");
+  }
+
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // --- Events & Interactive Sessions Grid ---
   const grid = document.getElementById("events-grid");
   const searchInput = document.getElementById("event-search");
   const pills = document.querySelectorAll(".pill");
@@ -116,7 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
         (ev) => `
         <article class="event-card">
           <div>
-            <span class="tag">${ev.category}</span>
+            <span class="tag">${ev.category === "session" ? "Interactive Session" : ev.category}</span>
             <h3>${ev.name}</h3>
             <p class="muted">${ev.summary}</p>
           </div>
@@ -139,7 +85,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const ev = EVENTS_DATA.find((item) => item.id === eventId);
     if (!ev) return;
 
-    document.getElementById("modal-category").textContent = ev.category;
+    document.getElementById("modal-category").textContent =
+      ev.category === "session" ? "Interactive Session" : ev.category;
     document.getElementById("modal-title").textContent = ev.name;
     document.getElementById("modal-desc").textContent = ev.summary;
     document.getElementById("modal-team").textContent = ev.teamSize;
@@ -179,5 +126,43 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("register").scrollIntoView({ behavior: "smooth" });
   });
 
+  // --- Schedule Tabs ---
+  const scheduleList = document.getElementById("schedule-list");
+  const tabBtns = document.querySelectorAll(".tab-btn");
+
+  function renderSchedule() {
+    const items = SCHEDULE_DATA[activeDay] || [];
+    scheduleList.innerHTML = items
+      .map(
+        (item) => `
+        <article class="schedule-item">
+          <div class="schedule-time">${item.time}</div>
+          <div>
+            <h3>${item.title}</h3>
+            <p class="schedule-venue">${item.venue}</p>
+          </div>
+          <div>
+            <span class="tag">${item.tag}</span>
+          </div>
+        </article>
+      `
+      )
+      .join("");
+  }
+
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      tabBtns.forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+      activeDay = btn.dataset.day;
+      renderSchedule();
+    });
+  });
+
   renderEvents();
+  renderSchedule();
 });
