@@ -4,6 +4,7 @@ let activeCategory = "all";
 let activeDay = "day1";
 
 const STORAGE_KEY = "robofiesta_2026_registrations";
+const THEME_KEY = "robofiesta_2026_theme";
 
 function getSavedRegistrations() {
   try {
@@ -21,6 +22,29 @@ function saveRegistration(entry) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  // --- Dark / Light Mode Toggle (Bonus) ---
+  const themeToggle = document.getElementById("theme-toggle");
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem(THEME_KEY, theme);
+    if (theme === "light") {
+      themeToggle.textContent = "🌙 Dark";
+      themeToggle.setAttribute("aria-label", "Switch to dark mode");
+    } else {
+      themeToggle.textContent = "☀️ Light";
+      themeToggle.setAttribute("aria-label", "Switch to light mode");
+    }
+  }
+
+  const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
+  applyTheme(savedTheme);
+
+  themeToggle.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme");
+    applyTheme(current === "dark" ? "light" : "dark");
+  });
+
   // --- Load Events, Interactive Sessions & Schedule from JSON ---
   try {
     const res = await fetch("data/events.json");
@@ -58,13 +82,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   const closeModalBtn = document.getElementById("close-modal");
   const modalRegisterBtn = document.getElementById("modal-register-btn");
   const regEventSelect = document.getElementById("reg-event");
+  const orgEventFilter = document.getElementById("organizer-event-filter");
 
-  function populateEventDropdown() {
+  function populateEventDropdowns() {
     EVENTS_DATA.forEach((ev) => {
       const opt = document.createElement("option");
       opt.value = ev.id;
       opt.textContent = `${ev.name} (${ev.teamSize})`;
       regEventSelect.appendChild(opt);
+
+      const filterOpt = document.createElement("option");
+      filterOpt.value = ev.id;
+      filterOpt.textContent = ev.name;
+      orgEventFilter.appendChild(filterOpt);
     });
   }
 
@@ -148,7 +178,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (e.target === modal) modal.close();
   });
 
-  // Pre-select event in form when clicking "Register for this Event" in modal
   modalRegisterBtn.addEventListener("click", () => {
     const selectedId = modalRegisterBtn.dataset.eventId;
     modal.close();
@@ -221,16 +250,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     return true;
   }
 
-  function renderOrganizerTable() {
-    const regs = getSavedRegistrations();
-    regCountEl.textContent = regs.length;
+  function getFilteredRegistrations() {
+    const allRegs = getSavedRegistrations();
+    const filterVal = orgEventFilter.value;
+    if (filterVal === "all") return allRegs;
+    return allRegs.filter((r) => r.eventId === filterVal);
+  }
 
-    if (regs.length === 0) {
-      organizerTbody.innerHTML = `<tr><td colspan="6" class="muted">No registrations yet. Submit the form above to test.</td></tr>`;
+  function renderOrganizerTable() {
+    const allRegs = getSavedRegistrations();
+    const filteredRegs = getFilteredRegistrations();
+    regCountEl.textContent = allRegs.length;
+
+    if (filteredRegs.length === 0) {
+      organizerTbody.innerHTML = `<tr><td colspan="6" class="muted">No registrations found for this filter.</td></tr>`;
       return;
     }
 
-    organizerTbody.innerHTML = regs
+    organizerTbody.innerHTML = filteredRegs
       .map(
         (r) => `
         <tr>
@@ -245,6 +282,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       )
       .join("");
   }
+
+  orgEventFilter.addEventListener("change", renderOrganizerTable);
 
   regForm.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -321,7 +360,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   exportCsvBtn.addEventListener("click", () => {
-    const regs = getSavedRegistrations();
+    const regs = getFilteredRegistrations();
     if (regs.length === 0) return;
     const headers = ["PassID", "Event", "TeamName", "TeamSize", "Leader", "Email", "Phone", "College", "Timestamp"];
     const rows = regs.map((r) =>
@@ -344,7 +383,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderOrganizerTable();
   });
 
-  populateEventDropdown();
+  populateEventDropdowns();
   renderEvents();
   renderSchedule();
   renderOrganizerTable();
