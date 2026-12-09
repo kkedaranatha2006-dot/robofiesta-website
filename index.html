@@ -6,7 +6,7 @@
   <title>RoboFiesta 2026 | Official Robotics Fest</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -15,11 +15,11 @@
   <header class="site-header">
     <div class="container nav-wrapper">
       <a href="#home" class="brand" aria-label="RoboFiesta Home">
+        <!-- Original Mechanical Gear & Circuit Core Emblem -->
         <svg class="brand-svg" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <rect x="4" y="8" width="24" height="18" rx="4" stroke="currentColor" stroke-width="2.5"/>
-          <circle cx="12" cy="17" r="2.5" fill="#ffb300"/>
-          <circle cx="20" cy="17" r="2.5" fill="#ffb300"/>
-          <path d="M16 3V8M10 3H22" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="16" cy="16" r="6" stroke="currentColor" stroke-width="2.4"/>
+          <circle cx="16" cy="16" r="2.2" fill="var(--highlight)"/>
+          <path d="M16 3V7M16 25V29M3 16H7M25 16H29M6.8 6.8L9.6 9.6M22.4 22.4L25.2 25.2M25.2 6.8L22.4 9.6M9.6 22.4L6.8 25.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
         </svg>
         <span>ROBO<strong>FIESTA</strong></span>
       </a>
@@ -46,7 +46,7 @@
       <div class="container hero-grid">
         <div>
           <p class="badge">[PLACEHOLDER: DEC 18–19, 2026 • MAIN CAMPUS ARENA]</p>
-          <h1>BUILD. BATTLE. <span class="accent">AUTOMATE.</span></h1>
+          <h1>BUILT <span class="accent">DIFFERENTLY.</span></h1>
           <p class="hero-sub">
             The annual collegiate robotics showcase—autonomous bots, combat arenas, and live interactive sessions. Register in under a minute.
           </p>
@@ -68,26 +68,30 @@
           </div>
         </div>
 
-        <!-- Original Robotics Telemetry Card Visual -->
+        <!-- Original 6-DOF Robotic Arm Blueprint Visual -->
         <div class="hero-visual" aria-hidden="true">
           <div class="telemetry-card">
             <div class="telemetry-top">
               <span class="dot"></span>
-              <span>SYS_STATUS: ARENA_ONLINE • 2026</span>
+              <span>SYS_STATUS: ARENA_READY • 2026</span>
             </div>
-            <svg viewBox="0 0 220 150" class="bot-illustration" fill="none">
-              <rect x="20" y="20" width="180" height="110" rx="10" stroke="var(--border)" stroke-dasharray="4 4"/>
-              <circle cx="110" cy="75" r="38" stroke="var(--accent)" stroke-width="2" opacity="0.5"/>
-              <rect x="82" y="52" width="56" height="44" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="2.5"/>
-              <circle cx="98" cy="72" r="5" fill="var(--hazard)"/>
-              <circle cx="122" cy="72" r="5" fill="var(--hazard)"/>
-              <path d="M98 86H122" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
-              <path d="M110 38V52M66 74H82M138 74H154" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+            <svg viewBox="0 0 240 155" class="bot-illustration" fill="none">
+              <rect x="12" y="12" width="216" height="131" rx="10" stroke="var(--border)" stroke-dasharray="4 4"/>
+              <rect x="44" y="116" width="64" height="14" rx="4" fill="var(--bg)" stroke="var(--accent-bright)" stroke-width="2.2"/>
+              <path d="M56 116L64 102H88L96 116" stroke="var(--accent-bright)" stroke-width="2.2"/>
+              <path d="M76 102L112 58" stroke="var(--accent-bright)" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="76" cy="102" r="7" fill="var(--bg)" stroke="var(--highlight)" stroke-width="2.5"/>
+              <path d="M112 58L164 68" stroke="var(--accent-bright)" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="112" cy="58" r="7" fill="var(--bg)" stroke="var(--highlight)" stroke-width="2.5"/>
+              <circle cx="164" cy="68" r="6" fill="var(--bg)" stroke="var(--highlight)" stroke-width="2.5"/>
+              <path d="M170 64L188 54L196 62M170 72L188 82L196 74" stroke="var(--accent-bright)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="198" cy="68" r="4" fill="var(--highlight)"/>
+              <circle cx="198" cy="68" r="10" stroke="var(--highlight)" stroke-dasharray="2 3" opacity="0.7"/>
             </svg>
             <div class="telemetry-stats">
-              <div><small>EVENTS</small><strong>11+</strong></div>
+              <div><small>EVENTS</small><strong>11</strong></div>
               <div><small>PRIZE POOL</small><strong>₹1.3L+</strong></div>
-              <div><small>TEAMS</small><strong>150+</strong></div>
+              <div><small>FEST DAYS</small><strong>2</strong></div>
             </div>
           </div>
         </div>
@@ -137,12 +141,21 @@
             <strong id="modal-team"></strong>
           </div>
           <div class="meta-box">
-            <span class="meta-label">Prize / Perks</span>
-            <strong id="modal-prize"></strong>
+            <span class="meta-label">Registered Teams</span>
+            <strong id="modal-reg-count">0</strong>
           </div>
           <div class="meta-box">
             <span class="meta-label">Event Lead</span>
             <strong id="modal-contact"></strong>
+          </div>
+        </div>
+
+        <div class="prize-breakdown">
+          <h4>Prize Breakdown</h4>
+          <div class="prize-grid">
+            <div class="prize-pill"><span>🥇 1st Prize</span><strong id="modal-prize-1"></strong></div>
+            <div class="prize-pill"><span>🥈 2nd Prize</span><strong id="modal-prize-2"></strong></div>
+            <div class="prize-pill"><span>🥉 3rd Prize</span><strong id="modal-prize-3"></strong></div>
           </div>
         </div>
 
@@ -183,7 +196,7 @@
         <div>
           <p class="eyebrow">// SIGN UP IN 60 SECONDS</p>
           <h2>Quick Team Registration</h2>
-          <p class="muted">Complete the form below to lock your slot. Instant confirmation ID generated on submit.</p>
+          <p class="muted">Select an event to unlock its allowed team size and add teammate details. Instant pass ID generated on submit.</p>
         </div>
       </div>
 
@@ -199,39 +212,40 @@
             </div>
 
             <div class="form-group">
+              <label for="reg-size">Team Size *</label>
+              <select id="reg-size" name="teamSize" class="input-control" required disabled>
+                <option value="">Select an event first</option>
+              </select>
+              <span class="error-msg" id="err-size" aria-live="polite"></span>
+            </div>
+
+            <div class="form-group">
               <label for="reg-team">Team Name *</label>
               <input type="text" id="reg-team" name="teamName" class="input-control" placeholder="e.g., CyberTitans" required minlength="2" />
               <span class="error-msg" id="err-team" aria-live="polite"></span>
             </div>
 
             <div class="form-group">
-              <label for="reg-leader">Team Leader Full Name *</label>
+              <label for="reg-leader">Member 1 (Team Leader) Full Name *</label>
               <input type="text" id="reg-leader" name="leaderName" class="input-control" placeholder="e.g., Ananya Rao" required minlength="2" />
               <span class="error-msg" id="err-leader" aria-live="polite"></span>
             </div>
 
             <div class="form-group">
-              <label for="reg-email">Email Address *</label>
+              <label for="reg-email">Leader Email Address *</label>
               <input type="email" id="reg-email" name="email" class="input-control" placeholder="you@college.edu" required />
               <span class="error-msg" id="err-email" aria-live="polite"></span>
             </div>
 
             <div class="form-group">
-              <label for="reg-phone">Phone Number (10 digits) *</label>
+              <label for="reg-phone">Leader Phone Number (10 digits) *</label>
               <input type="tel" id="reg-phone" name="phone" class="input-control" placeholder="9876543210" required pattern="[0-9]{10}" />
               <span class="error-msg" id="err-phone" aria-live="polite"></span>
             </div>
-
-            <div class="form-group">
-              <label for="reg-size">Team Size *</label>
-              <select id="reg-size" name="teamSize" class="input-control" required>
-                <option value="1">1 Member (Solo)</option>
-                <option value="2" selected>2 Members</option>
-                <option value="3">3 Members</option>
-                <option value="4">4 Members</option>
-              </select>
-            </div>
           </div>
+
+          <!-- Dynamic Additional Team Members Container -->
+          <div id="team-members-container" class="members-section hidden" aria-live="polite"></div>
 
           <div class="form-group" style="margin-top: 1rem;">
             <label for="reg-college">College / Institution Name *</label>
@@ -280,7 +294,7 @@
                 <th>Pass ID</th>
                 <th>Event</th>
                 <th>Team</th>
-                <th>Leader</th>
+                <th>Leader &amp; Teammates</th>
                 <th>Phone</th>
                 <th>College</th>
               </tr>

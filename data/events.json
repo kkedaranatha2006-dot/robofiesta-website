@@ -5,8 +5,15 @@
       "name": "RoboWars 15kg",
       "category": "combat",
       "summary": "High-impact combat robotics inside a reinforced polycarbonate arena.",
+      "minTeam": 2,
+      "maxTeam": 4,
       "teamSize": "2–4 Members",
-      "prize": "[PLACEHOLDER: ₹25,000]",
+      "prize": "[PLACEHOLDER: ₹25,000 Pool]",
+      "prizes": {
+        "first": "[PLACEHOLDER: ₹15,000]",
+        "second": "[PLACEHOLDER: ₹7,000]",
+        "third": "[PLACEHOLDER: ₹3,000]"
+      },
       "contact": "[PLACEHOLDER: Aarav • +91-90000-00001]",
       "rules": [
         "Maximum bot weight is 15 kg including battery and weapons.",
@@ -19,8 +26,15 @@
       "name": "SumoBot Clash 3kg",
       "category": "combat",
       "summary": "Head-to-head autonomous or RC sumo bots fighting to push opponents out of the ring.",
+      "minTeam": 1,
+      "maxTeam": 3,
       "teamSize": "1–3 Members",
-      "prize": "[PLACEHOLDER: ₹12,000]",
+      "prize": "[PLACEHOLDER: ₹12,000 Pool]",
+      "prizes": {
+        "first": "[PLACEHOLDER: ₹6,000]",
+        "second": "[PLACEHOLDER: ₹4,000]",
+        "third": "[PLACEHOLDER: ₹2,000]"
+      },
       "contact": "[PLACEHOLDER: Karthik • +91-90000-00008]",
       "rules": [
         "Maximum bot weight is 3 kg; footprint within 20 cm x 20 cm.",
@@ -33,8 +47,15 @@
       "name": "RoboSoccer 2v2",
       "category": "combat",
       "summary": "Fast-paced wireless bot football with custom kickers and tactical teamwork.",
+      "minTeam": 2,
+      "maxTeam": 4,
       "teamSize": "2–4 Members",
-      "prize": "[PLACEHOLDER: ₹15,000]",
+      "prize": "[PLACEHOLDER: ₹15,000 Pool]",
+      "prizes": {
+        "first": "[PLACEHOLDER: ₹8,000]",
+        "second": "[PLACEHOLDER: ₹4,500]",
+        "third": "[PLACEHOLDER: ₹2,500]"
+      },
       "contact": "[PLACEHOLDER: Rohan • +91-90000-00003]",
       "rules": [
         "Two wireless bots per team; max weight 3 kg per bot.",
@@ -47,8 +68,15 @@
       "name": "HyperLine Autonomous",
       "category": "autonomous",
       "summary": "High-speed PID line-following bots navigating sharp loops and checkpoints.",
+      "minTeam": 1,
+      "maxTeam": 3,
       "teamSize": "1–3 Members",
-      "prize": "[PLACEHOLDER: ₹12,000]",
+      "prize": "[PLACEHOLDER: ₹12,000 Pool]",
+      "prizes": {
+        "first": "[PLACEHOLDER: ₹6,000]",
+        "second": "[PLACEHOLDER: ₹4,000]",
+        "third": "[PLACEHOLDER: ₹2,000]"
+      },
       "contact": "[PLACEHOLDER: Diya • +91-90000-00002]",
       "rules": [
         "Bot must be fully autonomous with zero remote control.",
@@ -61,8 +89,15 @@
       "name": "MazeRunner AI",
       "category": "autonomous",
       "summary": "Autonomous micromouse bots mapping and solving an unknown 16x16 maze.",
+      "minTeam": 1,
+      "maxTeam": 2,
       "teamSize": "1–2 Members",
-      "prize": "[PLACEHOLDER: ₹14,000]",
+      "prize": "[PLACEHOLDER: ₹14,000 Pool]",
+      "prizes": {
+        "first": "[PLACEHOLDER: ₹7,500]",
+        "second": "[PLACEHOLDER: ₹4,000]",
+        "third": "[PLACEHOLDER: ₹2,500]"
+      },
       "contact": "[PLACEHOLDER: Sneha • +91-90000-00004]",
       "rules": [
         "Bots get 7 minutes total for exploration and speed runs.",
@@ -75,8 +110,15 @@
       "name": "All-Terrain RoboRace",
       "category": "autonomous",
       "summary": "Navigate ramps, gravel pits, seesaws, and water hazards in a timed obstacle sprint.",
+      "minTeam": 2,
+      "maxTeam": 4,
       "teamSize": "2–4 Members",
-      "prize": "[PLACEHOLDER: ₹16,000]",
+      "prize": "[PLACEHOLDER: ₹16,000 Pool]",
+      "prizes": {
+        "first": "[PLACEHOLDER: ₹9,000]",
+        "second": "[PLACEHOLDER: ₹4,500]",
+        "third": "[PLACEHOLDER: ₹2,500]"
+      },
       "contact": "[PLACEHOLDER: Pranav • +91-90000-00009]",
       "rules": [
         "Wired or wireless manual bots allowed; max voltage 24V DC.",
@@ -89,8 +131,15 @@
       "name": "FPV Drone Sprint",
       "category": "aerial",
       "summary": "Precision obstacle-course racing for micro quadcopters in the netted dome.",
+      "minTeam": 1,
+      "maxTeam": 2,
       "teamSize": "1–2 Members",
-      "prize": "[PLACEHOLDER: ₹18,000]",
+      "prize": "[PLACEHOLDER: ₹18,000 Pool]",
+      "prizes": {
+        "first": "[PLACEHOLDER: ₹10,000]",
+        "second": "[PLACEHOLDER: ₹5,000]",
+        "third": "[PLACEHOLDER: ₹3,000]"
+      },
       "contact": "[PLACEHOLDER: Vikram • +91-90000-00005]",
       "rules": [
         "Propeller guards are mandatory for all drones.",
@@ -103,8 +152,15 @@
       "name": "CAD Bot Design Sprint",
       "category": "aerial",
       "summary": "On-the-spot 3D mechanical assembly challenge for a mystery robotics problem.",
+      "minTeam": 1,
+      "maxTeam": 2,
       "teamSize": "1–2 Members",
-      "prize": "[PLACEHOLDER: ₹10,000]",
+      "prize": "[PLACEHOLDER: ₹10,000 Pool]",
+      "prizes": {
+        "first": "[PLACEHOLDER: ₹5,000]",
+        "second": "[PLACEHOLDER: ₹3,000]",
+        "third": "[PLACEHOLDER: ₹2,000]"
+      },
       "contact": "[PLACEHOLDER: Nisha • +91-90000-00010]",
       "rules": [
         "Problem statement revealed at the start of the 2-hour round.",
@@ -117,8 +173,15 @@
       "name": "IoT Disaster Rescue Bot",
       "category": "autonomous",
       "summary": "Deploy a sensor-equipped rover to detect gas leaks, heat signatures, and relay live telemetry.",
+      "minTeam": 2,
+      "maxTeam": 4,
       "teamSize": "2–4 Members",
-      "prize": "[PLACEHOLDER: ₹15,000]",
+      "prize": "[PLACEHOLDER: ₹15,000 Pool]",
+      "prizes": {
+        "first": "[PLACEHOLDER: ₹8,000]",
+        "second": "[PLACEHOLDER: ₹4,500]",
+        "third": "[PLACEHOLDER: ₹2,500]"
+      },
       "contact": "[PLACEHOLDER: Siddharth • +91-90000-00011]",
       "rules": [
         "Rover must stream live sensor data to a dashboard or laptop.",
@@ -131,8 +194,15 @@
       "name": "Interactive Session: ROS2 & Edge AI",
       "category": "session",
       "summary": "Live hands-on workshop building an autonomous navigation stack with sensors.",
-      "teamSize": "Individual",
+      "minTeam": 1,
+      "maxTeam": 1,
+      "teamSize": "Individual (1)",
       "prize": "Certificate + Kit",
+      "prizes": {
+        "first": "[PLACEHOLDER: Best Prototype Kit]",
+        "second": "[PLACEHOLDER: Sensor Pack]",
+        "third": "[PLACEHOLDER: Merit Certificate]"
+      },
       "contact": "[PLACEHOLDER: Dr. Kiran • +91-90000-00007]",
       "rules": [
         "Bring your laptop with VS Code installed.",
@@ -145,8 +215,15 @@
       "name": "Interactive Session: Gesture Robot Arm",
       "category": "session",
       "summary": "Control a 6-DOF robotic arm live using computer vision and inverse kinematics.",
-      "teamSize": "Individual / Pair",
-      "prize": "Certificate",
+      "minTeam": 1,
+      "maxTeam": 2,
+      "teamSize": "1–2 Members",
+      "prize": "Certificate + Goodies",
+      "prizes": {
+        "first": "[PLACEHOLDER: Servo Kit + Certificate]",
+        "second": "[PLACEHOLDER: Robotics Merch]",
+        "third": "[PLACEHOLDER: Merit Certificate]"
+      },
       "contact": "[PLACEHOLDER: Meera • +91-90000-00006]",
       "rules": [
         "Interactive 90-minute live demo + Q&A with robotics mentors.",

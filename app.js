@@ -21,6 +21,10 @@ function saveRegistration(entry) {
   return list;
 }
 
+function getEventRegCount(eventId) {
+  return getSavedRegistrations().filter((r) => r.eventId === eventId).length;
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   // --- Dark / Light Mode Toggle (Bonus) ---
   const themeToggle = document.getElementById("theme-toggle");
@@ -37,8 +41,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
-  applyTheme(savedTheme);
+  applyTheme(localStorage.getItem(THEME_KEY) || "dark");
 
   themeToggle.addEventListener("click", () => {
     const current = document.documentElement.getAttribute("data-theme");
@@ -82,6 +85,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const closeModalBtn = document.getElementById("close-modal");
   const modalRegisterBtn = document.getElementById("modal-register-btn");
   const regEventSelect = document.getElementById("reg-event");
+  const regSizeSelect = document.getElementById("reg-size");
+  const membersContainer = document.getElementById("team-members-container");
   const orgEventFilter = document.getElementById("organizer-event-filter");
 
   function populateEventDropdowns() {
@@ -97,6 +102,63 @@ document.addEventListener("DOMContentLoaded", async () => {
       orgEventFilter.appendChild(filterOpt);
     });
   }
+
+  // Dynamically match Team Size options to selected event's minTeam..maxTeam
+  function updateTeamSizeOptions(eventId) {
+    const ev = EVENTS_DATA.find((item) => item.id === eventId);
+    regSizeSelect.innerHTML = "";
+
+    if (!ev) {
+      regSizeSelect.disabled = true;
+      regSizeSelect.innerHTML = `<option value="">Select an event first</option>`;
+      renderMemberInputs(1);
+      return;
+    }
+
+    regSizeSelect.disabled = false;
+    for (let i = ev.minTeam; i <= ev.maxTeam; i++) {
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = i === 1 ? "1 Member (Solo)" : `${i} Members`;
+      regSizeSelect.appendChild(opt);
+    }
+
+    renderMemberInputs(Number(regSizeSelect.value));
+  }
+
+  // Dynamically render inputs for Member 2..N
+  function renderMemberInputs(teamSize) {
+    if (!teamSize || teamSize <= 1) {
+      membersContainer.innerHTML = "";
+      membersContainer.classList.add("hidden");
+      return;
+    }
+
+    membersContainer.classList.remove("hidden");
+    let html = `<p class="members-section-title">// ADDITIONAL TEAM MEMBERS (${teamSize - 1})</p>`;
+
+    for (let i = 2; i <= teamSize; i++) {
+      html += `
+        <div class="member-row">
+          <div class="form-group">
+            <label for="member-name-${i}">Member ${i} Full Name *</label>
+            <input type="text" id="member-name-${i}" class="input-control member-name-input" placeholder="e.g., Rohan Verma" required />
+            <span class="error-msg" id="err-member-name-${i}" aria-live="polite"></span>
+          </div>
+          <div class="form-group">
+            <label for="member-detail-${i}">Member ${i} Email or College ID *</label>
+            <input type="text" id="member-detail-${i}" class="input-control member-detail-input" placeholder="e.g., rohan@college.edu or USN" required />
+            <span class="error-msg" id="err-member-detail-${i}" aria-live="polite"></span>
+          </div>
+        </div>
+      `;
+    }
+
+    membersContainer.innerHTML = html;
+  }
+
+  regEventSelect.addEventListener("change", () => updateTeamSizeOptions(regEventSelect.value));
+  regSizeSelect.addEventListener("change", () => renderMemberInputs(Number(regSizeSelect.value)));
 
   function renderEvents() {
     const query = searchInput.value.trim().toLowerCase();
@@ -115,11 +177,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     grid.innerHTML = filtered
-      .map(
-        (ev) => `
+      .map((ev) => {
+        const regCount = getEventRegCount(ev.id);
+        return `
         <article class="event-card">
           <div>
-            <span class="tag">${ev.category === "session" ? "Interactive Session" : ev.category}</span>
+            <div class="card-top-row">
+              <span class="tag">${ev.category === "session" ? "Interactive Session" : ev.category}</span>
+              <span class="reg-count-pill">Teams: ${regCount}</span>
+            </div>
             <h3>${ev.name}</h3>
             <p class="muted">${ev.summary}</p>
           </div>
@@ -129,12 +195,12 @@ document.addEventListener("DOMContentLoaded", async () => {
               <strong>${ev.prize}</strong>
             </div>
             <button type="button" class="btn btn-outline" style="width:100%; margin-top:0.85rem;" data-open-id="${ev.id}">
-              View Rules &amp; Details
+              View Rules &amp; Prizes
             </button>
           </div>
         </article>
-      `
-      )
+      `;
+      })
       .join("");
   }
 
@@ -147,8 +213,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("modal-title").textContent = ev.name;
     document.getElementById("modal-desc").textContent = ev.summary;
     document.getElementById("modal-team").textContent = ev.teamSize;
-    document.getElementById("modal-prize").textContent = ev.prize;
+    document.getElementById("modal-reg-count").textContent = `${getEventRegCount(ev.id)} Team(s)`;
     document.getElementById("modal-contact").textContent = ev.contact;
+
+    document.getElementById("modal-prize-1").textContent = ev.prizes?.first || ev.prize;
+    document.getElementById("modal-prize-2").textContent = ev.prizes?.second || "[PLACEHOLDER: TBA]";
+    document.getElementById("modal-prize-3").textContent = ev.prizes?.third || "[PLACEHOLDER: TBA]";
+
     document.getElementById("modal-rules-list").innerHTML = ev.rules
       .map((rule) => `<li>${rule}</li>`)
       .join("");
@@ -183,7 +254,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     modal.close();
     document.getElementById("reg-confirmation").classList.add("hidden");
     document.getElementById("registration-form").classList.remove("hidden");
-    if (selectedId) regEventSelect.value = selectedId;
+    if (selectedId) {
+      regEventSelect.value = selectedId;
+      updateTeamSizeOptions(selectedId);
+    }
     document.getElementById("register").scrollIntoView({ behavior: "smooth" });
     document.getElementById("reg-team").focus();
   });
@@ -240,6 +314,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   function setFieldError(inputId, errId, message) {
     const input = document.getElementById(inputId);
     const err = document.getElementById(errId);
+    if (!input || !err) return true;
     if (message) {
       input.setAttribute("aria-invalid", "true");
       err.textContent = message;
@@ -268,18 +343,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     organizerTbody.innerHTML = filteredRegs
-      .map(
-        (r) => `
+      .map((r) => {
+        const extraMembers =
+          r.members && r.members.length > 0
+            ? `<br><small class="muted">+ ${r.members.map((m) => `${m.name} (${m.detail})`).join(", ")}</small>`
+            : "";
+        return `
         <tr>
           <td><strong>${r.passId}</strong></td>
           <td>${r.eventName}</td>
           <td>${r.teamName} (${r.teamSize})</td>
-          <td>${r.leaderName}</td>
+          <td>${r.leaderName}${extraMembers}</td>
           <td>${r.phone}</td>
           <td>${r.college}</td>
         </tr>
-      `
-      )
+      `;
+      })
       .join("");
   }
 
@@ -289,14 +368,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     e.preventDefault();
 
     const eventId = regEventSelect.value.trim();
+    const teamSize = Number(regSizeSelect.value);
     const teamName = document.getElementById("reg-team").value.trim();
     const leaderName = document.getElementById("reg-leader").value.trim();
     const email = document.getElementById("reg-email").value.trim();
     const phone = document.getElementById("reg-phone").value.trim();
-    const teamSize = document.getElementById("reg-size").value;
     const college = document.getElementById("reg-college").value.trim();
 
     const vEvent = setFieldError("reg-event", "err-event", eventId ? "" : "Please select an event or session.");
+    const vSize = setFieldError("reg-size", "err-size", teamSize >= 1 ? "" : "Select a valid team size.");
     const vTeam = setFieldError("reg-team", "err-team", teamName.length >= 2 ? "" : "Enter a team name (min 2 chars).");
     const vLeader = setFieldError("reg-leader", "err-leader", leaderName.length >= 2 ? "" : "Enter the leader's full name.");
     const vEmail = setFieldError(
@@ -315,7 +395,19 @@ document.addEventListener("DOMContentLoaded", async () => {
       college.length >= 3 ? "" : "Enter your college or institution name."
     );
 
-    if (!(vEvent && vTeam && vLeader && vEmail && vPhone && vCollege)) return;
+    // Validate dynamic additional members
+    let vMembers = true;
+    const members = [];
+    for (let i = 2; i <= teamSize; i++) {
+      const mName = document.getElementById(`member-name-${i}`).value.trim();
+      const mDetail = document.getElementById(`member-detail-${i}`).value.trim();
+      const okName = setFieldError(`member-name-${i}`, `err-member-name-${i}`, mName.length >= 2 ? "" : `Enter Member ${i} name.`);
+      const okDetail = setFieldError(`member-detail-${i}`, `err-member-detail-${i}`, mDetail.length >= 3 ? "" : `Enter Member ${i} email or ID.`);
+      if (!okName || !okDetail) vMembers = false;
+      members.push({ name: mName, detail: mDetail });
+    }
+
+    if (!(vEvent && vSize && vTeam && vLeader && vEmail && vPhone && vCollege && vMembers)) return;
 
     const matchedEvent = EVENTS_DATA.find((ev) => ev.id === eventId);
     const passId = "RF26-" + Math.floor(1000 + Math.random() * 9000);
@@ -328,22 +420,31 @@ document.addEventListener("DOMContentLoaded", async () => {
       email,
       phone,
       teamSize,
+      members,
       college,
       timestamp: new Date().toLocaleString()
     };
 
     saveRegistration(entry);
     renderOrganizerTable();
+    renderEvents();
+
+    const membersReceipt =
+      members.length > 0
+        ? `<div><strong>TEAMMATES:</strong> ${members.map((m) => `${m.name} (${m.detail})`).join(" | ")}</div>`
+        : "";
 
     receiptDetails.innerHTML = `
       <div><strong>PASS ID:</strong> ${entry.passId}</div>
       <div><strong>EVENT:</strong> ${entry.eventName}</div>
       <div><strong>TEAM:</strong> ${entry.teamName} (${entry.teamSize} member${entry.teamSize > 1 ? "s" : ""})</div>
       <div><strong>LEADER:</strong> ${entry.leaderName} • ${entry.email}</div>
+      ${membersReceipt}
       <div><strong>COLLEGE:</strong> ${entry.college}</div>
     `;
 
     regForm.reset();
+    updateTeamSizeOptions("");
     regForm.classList.add("hidden");
     regConfirmation.classList.remove("hidden");
   });
@@ -362,12 +463,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   exportCsvBtn.addEventListener("click", () => {
     const regs = getFilteredRegistrations();
     if (regs.length === 0) return;
-    const headers = ["PassID", "Event", "TeamName", "TeamSize", "Leader", "Email", "Phone", "College", "Timestamp"];
-    const rows = regs.map((r) =>
-      [r.passId, r.eventName, r.teamName, r.teamSize, r.leaderName, r.email, r.phone, r.college, r.timestamp]
+    const headers = ["PassID", "Event", "TeamName", "TeamSize", "Leader", "AdditionalMembers", "Email", "Phone", "College", "Timestamp"];
+    const rows = regs.map((r) => {
+      const memberStr = (r.members || []).map((m) => `${m.name} (${m.detail})`).join("; ");
+      return [r.passId, r.eventName, r.teamName, r.teamSize, r.leaderName, memberStr, r.email, r.phone, r.college, r.timestamp]
         .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-        .join(",")
-    );
+        .join(",");
+    });
     const csv = [headers.join(","), ...rows].join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -381,6 +483,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   clearRegsBtn.addEventListener("click", () => {
     localStorage.removeItem(STORAGE_KEY);
     renderOrganizerTable();
+    renderEvents();
   });
 
   populateEventDropdowns();
