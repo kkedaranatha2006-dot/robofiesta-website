@@ -15,17 +15,17 @@
       ]
     },
     {
-      "id": "line-follower",
-      "name": "HyperLine Autonomous",
-      "category": "autonomous",
-      "summary": "High-speed PID line-following bots navigating sharp loops and checkpoints.",
+      "id": "sumobot",
+      "name": "SumoBot Clash 3kg",
+      "category": "combat",
+      "summary": "Head-to-head autonomous or RC sumo bots fighting to push opponents out of the ring.",
       "teamSize": "1–3 Members",
       "prize": "[PLACEHOLDER: ₹12,000]",
-      "contact": "[PLACEHOLDER: Diya • +91-90000-00002]",
+      "contact": "[PLACEHOLDER: Karthik • +91-90000-00008]",
       "rules": [
-        "Bot must be fully autonomous with zero remote control.",
-        "Maximum footprint: 25 cm x 25 cm.",
-        "Fastest valid lap across 2 runs wins."
+        "Maximum bot weight is 3 kg; footprint within 20 cm x 20 cm.",
+        "No destructive spinning weapons; wedge and push designs only.",
+        "Best of 3 rounds inside the 1.5 m circular dohyo ring."
       ]
     },
     {
@@ -43,6 +43,20 @@
       ]
     },
     {
+      "id": "line-follower",
+      "name": "HyperLine Autonomous",
+      "category": "autonomous",
+      "summary": "High-speed PID line-following bots navigating sharp loops and checkpoints.",
+      "teamSize": "1–3 Members",
+      "prize": "[PLACEHOLDER: ₹12,000]",
+      "contact": "[PLACEHOLDER: Diya • +91-90000-00002]",
+      "rules": [
+        "Bot must be fully autonomous with zero remote control.",
+        "Maximum footprint: 25 cm x 25 cm.",
+        "Fastest valid lap across 2 runs wins."
+      ]
+    },
+    {
       "id": "micromouse",
       "name": "MazeRunner AI",
       "category": "autonomous",
@@ -57,6 +71,20 @@
       ]
     },
     {
+      "id": "roborace",
+      "name": "All-Terrain RoboRace",
+      "category": "autonomous",
+      "summary": "Navigate ramps, gravel pits, seesaws, and water hazards in a timed obstacle sprint.",
+      "teamSize": "2–4 Members",
+      "prize": "[PLACEHOLDER: ₹16,000]",
+      "contact": "[PLACEHOLDER: Pranav • +91-90000-00009]",
+      "rules": [
+        "Wired or wireless manual bots allowed; max voltage 24V DC.",
+        "Time penalties apply for track skips or manual resets.",
+        "Fastest completion time across two runs takes first place."
+      ]
+    },
+    {
       "id": "drone-sprint",
       "name": "FPV Drone Sprint",
       "category": "aerial",
@@ -68,6 +96,34 @@
         "Propeller guards are mandatory for all drones.",
         "Max frame size: 5-inch class; 2.4GHz/5.8GHz bands only.",
         "Pilot must complete 3 clean laps through all illuminated gates."
+      ]
+    },
+    {
+      "id": "cad-sprint",
+      "name": "CAD Bot Design Sprint",
+      "category": "aerial",
+      "summary": "On-the-spot 3D mechanical assembly challenge for a mystery robotics problem.",
+      "teamSize": "1–2 Members",
+      "prize": "[PLACEHOLDER: ₹10,000]",
+      "contact": "[PLACEHOLDER: Nisha • +91-90000-00010]",
+      "rules": [
+        "Problem statement revealed at the start of the 2-hour round.",
+        "Any CAD tool allowed (Fusion 360, SolidWorks, Onshape).",
+        "Judged on mechanical feasibility, weight optimization, and pitch."
+      ]
+    },
+    {
+      "id": "iot-rescue",
+      "name": "IoT Disaster Rescue Bot",
+      "category": "autonomous",
+      "summary": "Deploy a sensor-equipped rover to detect gas leaks, heat signatures, and relay live telemetry.",
+      "teamSize": "2–4 Members",
+      "prize": "[PLACEHOLDER: ₹15,000]",
+      "contact": "[PLACEHOLDER: Siddharth • +91-90000-00011]",
+      "rules": [
+        "Rover must stream live sensor data to a dashboard or laptop.",
+        "Must locate at least 3 simulated hazard zones within 8 minutes.",
+        "Bonus points for autonomous obstacle avoidance."
       ]
     },
     {
@@ -121,15 +177,21 @@
       },
       {
         "time": "01:30 PM – 03:30 PM",
-        "title": "HyperLine Autonomous — Qualifying Heats",
-        "venue": "[PLACEHOLDER: Robotics Lab Block B]",
+        "title": "HyperLine Autonomous & All-Terrain RoboRace Heats",
+        "venue": "[PLACEHOLDER: Robotics Lab Block B & Courtyard]",
         "tag": "Autonomous"
       },
       {
-        "time": "03:45 PM – 06:00 PM",
-        "title": "RoboWars 15kg — Round 1 Eliminations",
+        "time": "03:45 PM – 05:30 PM",
+        "title": "RoboWars 15kg & SumoBot Clash — Eliminations",
         "venue": "[PLACEHOLDER: Central Combat Arena]",
         "tag": "Combat"
+      },
+      {
+        "time": "05:30 PM – 07:00 PM",
+        "title": "CAD Bot Design Sprint",
+        "venue": "[PLACEHOLDER: CAD Lab 301]",
+        "tag": "Design"
       }
     ],
     "day2": [
@@ -141,8 +203,8 @@
       },
       {
         "time": "11:15 AM – 01:00 PM",
-        "title": "MazeRunner AI & FPV Drone Sprint Trials",
-        "venue": "[PLACEHOLDER: Netted Sports Dome]",
+        "title": "MazeRunner AI, IoT Rescue Bot & FPV Drone Sprint",
+        "venue": "[PLACEHOLDER: Netted Sports Dome & Lab B]",
         "tag": "Aerial"
       },
       {
@@ -153,7 +215,7 @@
       },
       {
         "time": "03:45 PM – 05:00 PM",
-        "title": "RoboWars 15kg — Grand Finale",
+        "title": "RoboWars 15kg & SumoBot — Grand Finale",
         "venue": "[PLACEHOLDER: Central Combat Arena]",
         "tag": "Finals"
       },
