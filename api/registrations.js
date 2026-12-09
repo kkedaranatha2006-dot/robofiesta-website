@@ -1,4 +1,4 @@
-// Vercel Serverless API for Cross-Device Registrations, Organizer Auth & Adding Organizers
+// Vercel Serverless API: Cross-Device Registrations, Role-Based Organizer Auth & Participant Privacy
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "";
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "";
 const ORG_USER = process.env.ORGANIZER_USER || "admin";
@@ -36,14 +36,14 @@ async function getCloudOrganizers() {
 
 async function verifyOrganizer(username, password) {
   if (username === ORG_USER && password === ORG_PASS) {
-    return { valid: true, name: "Lead Organizer", isDefault: true };
+    return { valid: true, name: "Master Organizer", isMaster: true };
   }
   const cloudOrgs = await getCloudOrganizers();
   const match = cloudOrgs.find((o) => o.username === username && o.password === password);
   if (match) {
-    return { valid: true, name: match.name, isDefault: false };
+    return { valid: true, name: match.name, isMaster: false };
   }
-  return { valid: false };
+  return { valid: false, isMaster: false };
 }
 
 module.exports = async (req, res) => {
@@ -51,7 +51,7 @@ module.exports = async (req, res) => {
   const cloudEnabled = Boolean(REDIS_URL && REDIS_TOKEN);
 
   try {
-    // 1. Fetch Registrations & Organizers (Authenticated Organizers Only)
+    // 1. Fetch Registrations (Authenticated Organizers Only)
     if (req.method === "GET") {
       const user = req.headers["x-organizer-user"] || "";
       const pass = req.headers["x-organizer-pass"] || "";
@@ -61,7 +61,12 @@ module.exports = async (req, res) => {
         return res.status(401).json({ error: "Unauthorized. Organizer login required." });
       }
       if (!cloudEnabled) {
-        return res.status(200).json({ mode: "local", registrations: [], organizers: [] });
+        return res.status(200).json({
+          mode: "local",
+          isMaster: auth.isMaster,
+          registrations: [],
+          organizers: []
+        });
       }
 
       const regData = await redisCmd(["LRANGE", REGS_KEY, "0", "-1"]);
@@ -71,11 +76,20 @@ module.exports = async (req, res) => {
         })
         .filter(Boolean);
 
-      const organizers = await getCloudOrganizers();
-      return res.status(200).json({ mode: "cloud", registrations, organizers });
+      // Only send organizer list to the Master Organizer
+      const organizers = auth.isMaster
+        ? (await getCloudOrganizers()).map(({ name, username }) => ({ name, username }))
+        : [];
+
+      return res.status(200).json({
+        mode: "cloud",
+        isMaster: auth.isMaster,
+        registrations,
+        organizers
+      });
     }
 
-    // 2. Login, Add Organizer, or Public Team Registration
+    // 2. Login, Add Organizer (Master Only), or Public Team Registration
     if (req.method === "POST") {
       const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
 
@@ -86,19 +100,21 @@ module.exports = async (req, res) => {
           return res.status(200).json({
             ok: true,
             name: auth.name,
+            isMaster: auth.isMaster,
             mode: cloudEnabled ? "cloud" : "local"
           });
         }
         return res.status(401).json({ ok: false, error: "Invalid organizer username or password." });
       }
 
-      // Add New Organizer
+      // Add New Organizer (Strictly Master Organizer Only)
       if (body.action === "add_organizer") {
         const user = req.headers["x-organizer-user"] || "";
         const pass = req.headers["x-organizer-pass"] || "";
         const auth = await verifyOrganizer(user, pass);
-        if (!auth.valid) {
-          return res.status(401).json({ error: "Unauthorized." });
+
+        if (!auth.valid || !auth.isMaster) {
+          return res.status(403).json({ error: "Forbidden. Only the default Master Organizer can add organizers." });
         }
 
         const newOrg = {
@@ -114,29 +130,32 @@ module.exports = async (req, res) => {
         if (cloudEnabled) {
           await redisCmd(["LPUSH", ORGS_KEY, JSON.stringify(newOrg)]);
         }
-        return res.status(201).json({ ok: true, mode: cloudEnabled ? "cloud" : "local", organizer: newOrg });
+        return res.status(201).json({
+          ok: true,
+          mode: cloudEnabled ? "cloud" : "local",
+          organizer: { name: newOrg.name, username: newOrg.username }
+        });
       }
 
-      // Public Team Registration
+      // Public Team Registration (Write-Only: Never exposes existing teams)
       if (!body.passId || !body.eventId || !body.teamName || !body.leaderName) {
         return res.status(400).json({ error: "Missing required registration fields." });
       }
 
-      if (!cloudEnabled) {
-        return res.status(200).json({ saved: true, mode: "local", entry: body });
+      if (cloudEnabled) {
+        await redisCmd(["LPUSH", REGS_KEY, JSON.stringify(body)]);
       }
-
-      await redisCmd(["LPUSH", REGS_KEY, JSON.stringify(body)]);
-      return res.status(201).json({ saved: true, mode: "cloud", entry: body });
+      return res.status(201).json({ saved: true, mode: cloudEnabled ? "cloud" : "local" });
     }
 
-    // 3. Clear All Registrations
+    // 3. Clear All Registrations (Strictly Master Organizer Only)
     if (req.method === "DELETE") {
       const user = req.headers["x-organizer-user"] || "";
       const pass = req.headers["x-organizer-pass"] || "";
       const auth = await verifyOrganizer(user, pass);
-      if (!auth.valid) {
-        return res.status(401).json({ error: "Unauthorized." });
+
+      if (!auth.valid || !auth.isMaster) {
+        return res.status(403).json({ error: "Forbidden. Only the default Master Organizer can clear records." });
       }
       if (cloudEnabled) {
         await redisCmd(["DEL", REGS_KEY]);

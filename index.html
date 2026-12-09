@@ -168,36 +168,28 @@
       </div>
     </dialog>
 
-    <!-- Organizer Login Modal -->
+    <!-- Private Organizer Login Modal (No credentials exposed to participants) -->
     <dialog id="organizer-login-modal" class="modal" aria-labelledby="org-login-title">
       <div class="modal-content">
         <div class="modal-header">
-          <span class="tag">Restricted Access</span>
+          <span class="tag">Organizers Only</span>
           <button type="button" id="close-login-modal" class="icon-btn" aria-label="Close login">&times;</button>
         </div>
-        <h3 id="org-login-title">Organizer Portal Login</h3>
-        <p class="muted">Authorized fest organizers only. View registered candidates and manage organizer access.</p>
-
-        <div class="demo-creds-box">
-          <div>
-            <small class="meta-label">Default Organizer Login</small>
-            <code>admin</code> / <code>robofiesta2026</code>
-          </div>
-          <button type="button" id="fill-demo-login-btn" class="btn btn-outline btn-xs">Fill Demo Login</button>
-        </div>
+        <h3 id="org-login-title">Organizer Portal Sign In</h3>
+        <p class="muted">Participant access is blocked. Enter your authorized organizer credentials to view registered teams.</p>
 
         <form id="organizer-login-form" class="login-form" novalidate>
           <div class="form-group">
-            <label for="org-username">Organizer Username</label>
-            <input type="text" id="org-username" class="input-control" placeholder="admin" required autocomplete="username" />
+            <label for="org-username">Organizer Username *</label>
+            <input type="text" id="org-username" class="input-control" placeholder="Enter username" required autocomplete="username" />
           </div>
           <div class="form-group">
-            <label for="org-password">Password</label>
-            <input type="password" id="org-password" class="input-control" placeholder="••••••••" required autocomplete="current-password" />
+            <label for="org-password">Password *</label>
+            <input type="password" id="org-password" class="input-control" placeholder="Enter password" required autocomplete="current-password" />
           </div>
           <span id="org-login-error" class="error-msg" aria-live="polite"></span>
           <div class="modal-footer">
-            <button type="submit" class="btn btn-primary" style="width: 100%;">Unlock Organizer Dashboard</button>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Verify &amp; Open Dashboard</button>
           </div>
         </form>
       </div>
@@ -223,7 +215,7 @@
       <div id="schedule-list" class="schedule-list" role="tabpanel" aria-live="polite"></div>
     </section>
 
-    <!-- Public Registration Form -->
+    <!-- Public Registration Form (Participants only see their own Pass ID receipt) -->
     <section id="register" class="section container">
       <div class="section-header">
         <div>
@@ -300,13 +292,14 @@
       </div>
     </section>
 
-    <!-- Organizer-Only Dashboard (Hidden until Organizer Logs In) -->
+    <!-- Organizer-Only Dashboard (Strictly hidden & empty for participants) -->
     <section id="organizer-dashboard" class="section container hidden" aria-label="Organizer Dashboard">
       <div class="organizer-panel">
         <div class="organizer-header">
           <div>
-            <p class="eyebrow" id="org-sync-badge">// ORGANIZER DASHBOARD • AUTHENTICATED</p>
+            <p class="eyebrow" id="org-sync-badge">// ORGANIZER DASHBOARD</p>
             <h2>Registered Events &amp; Teams (<span id="org-total-count">0</span>)</h2>
+            <p class="muted" id="org-role-label" style="font-size: 0.85rem;"></p>
           </div>
           <div class="organizer-actions">
             <label for="organizer-event-filter" class="sr-only">Filter registrations by event</label>
@@ -315,7 +308,7 @@
             </select>
             <button type="button" id="refresh-regs-btn" class="btn btn-outline btn-xs">↻ Sync</button>
             <button type="button" id="export-csv-btn" class="btn btn-sm">Export CSV</button>
-            <button type="button" id="clear-regs-btn" class="btn btn-outline btn-xs">Clear All</button>
+            <button type="button" id="clear-regs-btn" class="btn btn-outline btn-xs hidden">Clear All</button>
             <button type="button" id="organizer-logout-btn" class="btn btn-outline btn-xs">Logout</button>
           </div>
         </div>
@@ -340,19 +333,19 @@
           </table>
         </div>
 
-        <!-- Add New Organizer Section -->
-        <div class="org-manage-box">
+        <!-- Master Organizer Only: Add / Manage Coordinators -->
+        <div id="org-manage-box" class="org-manage-box hidden">
           <div class="org-manage-header">
             <div>
-              <p class="eyebrow">// TEAM ACCESS CONTROL</p>
-              <h3>Add New Organizer</h3>
-              <p class="muted" style="font-size: 0.88rem;">Grant dashboard access to fellow fest coordinators so they can log in and view registrations.</p>
+              <p class="eyebrow">// MASTER ORGANIZER CONTROL</p>
+              <h3>Add Event Coordinator</h3>
+              <p class="muted" style="font-size: 0.88rem;">Only the default Master Organizer can grant dashboard access to other coordinators.</p>
             </div>
           </div>
 
           <form id="add-organizer-form" class="org-add-grid" novalidate>
             <div class="form-group">
-              <label for="new-org-name">Organizer Name *</label>
+              <label for="new-org-name">Coordinator Name *</label>
               <input type="text" id="new-org-name" class="input-control" placeholder="e.g., Riya Nair" required />
             </div>
             <div class="form-group">
@@ -364,7 +357,7 @@
               <input type="password" id="new-org-pass" class="input-control" placeholder="Min 4 characters" required />
             </div>
             <div class="form-group" style="justify-content: flex-end;">
-              <button type="submit" class="btn btn-primary" style="padding: 0.72rem 1rem;">+ Add Organizer</button>
+              <button type="submit" class="btn btn-primary" style="padding: 0.72rem 1rem;">+ Add Coordinator</button>
             </div>
           </form>
           <span id="add-org-msg" class="org-feedback" aria-live="polite"></span>

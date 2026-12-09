@@ -10,11 +10,11 @@ const THEME_KEY = "robofiesta_2026_theme";
 const ORG_AUTH_KEY = "robofiesta_2026_org_auth";
 const LOCAL_ORGS_KEY = "robofiesta_2026_local_organizers";
 
-const DEFAULT_ADMIN = {
-  name: "Lead Organizer",
+const DEFAULT_MASTER = {
+  name: "Master Organizer",
   username: "admin",
   password: "robofiesta2026",
-  isDefault: true
+  isMaster: true
 };
 
 function getLocalRegs() {
@@ -28,24 +28,27 @@ function saveLocalReg(entry) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
 }
 
-function getLocalOrganizers() {
-  try {
-    const extra = JSON.parse(localStorage.getItem(LOCAL_ORGS_KEY)) || [];
-    return [DEFAULT_ADMIN, ...extra];
-  } catch {
-    return [DEFAULT_ADMIN];
-  }
+function getExtraLocalOrganizers() {
+  try { return JSON.parse(localStorage.getItem(LOCAL_ORGS_KEY)) || []; }
+  catch { return []; }
+}
+
+function getAllLocalOrganizers() {
+  return [DEFAULT_MASTER, ...getExtraLocalOrganizers()];
 }
 
 function saveLocalOrganizer(org) {
-  try {
-    const extra = JSON.parse(localStorage.getItem(LOCAL_ORGS_KEY)) || [];
-    extra.push(org);
-    localStorage.setItem(LOCAL_ORGS_KEY, JSON.stringify(extra));
-  } catch {}
+  const extra = getExtraLocalOrganizers();
+  extra.push(org);
+  localStorage.setItem(LOCAL_ORGS_KEY, JSON.stringify(extra));
 }
 
-function getOrgCredentials() {
+function removeLocalOrganizer(username) {
+  const filtered = getExtraLocalOrganizers().filter((o) => o.username !== username);
+  localStorage.setItem(LOCAL_ORGS_KEY, JSON.stringify(filtered));
+}
+
+function getOrgSession() {
   try { return JSON.parse(sessionStorage.getItem(ORG_AUTH_KEY)); }
   catch { return null; }
 }
@@ -169,7 +172,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   regEventSelect.addEventListener("change", () => updateTeamSizeOptions(regEventSelect.value));
   regSizeSelect.addEventListener("change", () => renderMemberInputs(Number(regSizeSelect.value)));
 
-  // --- Render Public Event Cards (1st / 2nd / 3rd Prizes) ---
+  // --- Render Public Event Cards (1st / 2nd / 3rd Prizes, Zero Team Lists) ---
   function renderEvents() {
     const query = searchInput.value.trim().toLowerCase();
     const filtered = EVENTS_DATA.filter((ev) => {
@@ -299,7 +302,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
-  // --- Public Registration Form Submission ---
+  // --- Public Registration Form Submission (Participants cannot see other teams) ---
   const regForm = document.getElementById("registration-form");
   const regSubmitBtn = document.getElementById("reg-submit-btn");
   const regConfirmation = document.getElementById("reg-confirmation");
@@ -401,7 +404,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     regForm.classList.add("hidden");
     regConfirmation.classList.remove("hidden");
 
-    if (getOrgCredentials()) await loadOrganizerData();
+    if (getOrgSession()) await loadOrganizerData();
   });
 
   registerAnotherBtn.addEventListener("click", () => {
@@ -410,15 +413,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     regEventSelect.focus();
   });
 
-  // --- Organizer Login, Protected Dashboard & Add Organizer ---
+  // --- Role-Based Organizer Login & Protected Dashboard ---
   const orgLoginNavBtn = document.getElementById("organizer-login-nav-btn");
   const orgLoginModal = document.getElementById("organizer-login-modal");
-  const fillDemoLoginBtn = document.getElementById("fill-demo-login-btn");
   const closeLoginModalBtn = document.getElementById("close-login-modal");
   const orgLoginForm = document.getElementById("organizer-login-form");
   const orgLoginError = document.getElementById("org-login-error");
   const orgDashboard = document.getElementById("organizer-dashboard");
   const orgSyncBadge = document.getElementById("org-sync-badge");
+  const orgRoleLabel = document.getElementById("org-role-label");
   const orgTotalCount = document.getElementById("org-total-count");
   const orgEventCounts = document.getElementById("org-event-counts");
   const organizerTbody = document.getElementById("organizer-tbody");
@@ -427,36 +430,61 @@ document.addEventListener("DOMContentLoaded", async () => {
   const clearRegsBtn = document.getElementById("clear-regs-btn");
   const orgLogoutBtn = document.getElementById("organizer-logout-btn");
 
+  const orgManageBox = document.getElementById("org-manage-box");
   const addOrgForm = document.getElementById("add-organizer-form");
   const addOrgMsg = document.getElementById("add-org-msg");
   const organizersListEl = document.getElementById("organizers-list");
 
   function renderOrganizersList() {
-    const merged = [...getLocalOrganizers()];
+    const session = getOrgSession();
+    if (!session || !session.isMaster) {
+      organizersListEl.innerHTML = "";
+      return;
+    }
+
+    const merged = [...getAllLocalOrganizers()];
     CLOUD_ORGANIZERS.forEach((co) => {
-      if (!merged.some((m) => m.username === co.username)) merged.push(co);
+      if (!merged.some((m) => m.username === co.username)) {
+        merged.push({ ...co, isMaster: false });
+      }
     });
 
     organizersListEl.innerHTML = merged
       .map(
         (o) => `
         <span class="org-user-pill">
-          👤 <strong>${o.name}</strong> (@${o.username})${o.isDefault ? " • Master" : ""}
+          👤 <strong>${o.name}</strong> (@${o.username})${
+            o.isMaster
+              ? " • Master"
+              : ` <button type="button" class="remove-org-btn" data-remove-user="${o.username}" aria-label="Remove ${o.name}">&times;</button>`
+          }
         </span>
       `
       )
       .join("");
   }
 
+  organizersListEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-remove-user]");
+    if (!btn) return;
+    const session = getOrgSession();
+    if (!session || !session.isMaster) return;
+
+    const targetUser = btn.dataset.removeUser;
+    removeLocalOrganizer(targetUser);
+    CLOUD_ORGANIZERS = CLOUD_ORGANIZERS.filter((o) => o.username !== targetUser);
+    renderOrganizersList();
+  });
+
   async function loadOrganizerData() {
-    const creds = getOrgCredentials();
-    if (!creds) return;
+    const session = getOrgSession();
+    if (!session) return;
 
     try {
       const res = await fetch("/api/registrations", {
         headers: {
-          "x-organizer-user": creds.username,
-          "x-organizer-pass": creds.password
+          "x-organizer-user": session.username,
+          "x-organizer-pass": session.password
         }
       });
       if (res.ok) {
@@ -488,6 +516,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function renderOrganizerDashboard() {
+    const session = getOrgSession();
+    if (!session) return;
+
     orgTotalCount.textContent = ORGANIZER_REGS.length;
 
     orgEventCounts.innerHTML = EVENTS_DATA.map((ev) => {
@@ -522,25 +553,48 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function unlockOrganizerUI() {
+    const session = getOrgSession();
+    if (!session) return;
+
     orgDashboard.classList.remove("hidden");
     orgLoginNavBtn.textContent = "🔓 Organizer Portal";
+    orgRoleLabel.textContent = `Signed in as ${session.name} (@${session.username}) • ${
+      session.isMaster ? "Master Organizer (Full Access)" : "Event Coordinator (View & Export Only)"
+    }`;
+
+    // Strictly restrict Add Organizer & Clear All to Master Organizer only
+    if (session.isMaster) {
+      orgManageBox.classList.remove("hidden");
+      clearRegsBtn.classList.remove("hidden");
+    } else {
+      orgManageBox.classList.add("hidden");
+      clearRegsBtn.classList.add("hidden");
+    }
+
     loadOrganizerData();
   }
 
+  function lockOrganizerUI() {
+    sessionStorage.removeItem(ORG_AUTH_KEY);
+    ORGANIZER_REGS = [];
+    CLOUD_ORGANIZERS = [];
+    organizerTbody.innerHTML = "";
+    orgEventCounts.innerHTML = "";
+    organizersListEl.innerHTML = "";
+    orgManageBox.classList.add("hidden");
+    clearRegsBtn.classList.add("hidden");
+    orgDashboard.classList.add("hidden");
+    orgLoginNavBtn.textContent = "🔒 Organizer Login";
+  }
+
   orgLoginNavBtn.addEventListener("click", () => {
-    if (getOrgCredentials()) {
+    if (getOrgSession()) {
       orgDashboard.scrollIntoView({ behavior: "smooth" });
       loadOrganizerData();
     } else {
       orgLoginError.textContent = "";
       orgLoginModal.showModal();
     }
-  });
-
-  fillDemoLoginBtn.addEventListener("click", () => {
-    document.getElementById("org-username").value = DEFAULT_ADMIN.username;
-    document.getElementById("org-password").value = DEFAULT_ADMIN.password;
-    orgLoginError.textContent = "";
   });
 
   closeLoginModalBtn.addEventListener("click", () => orgLoginModal.close());
@@ -552,43 +606,54 @@ document.addEventListener("DOMContentLoaded", async () => {
     const password = document.getElementById("org-password").value;
     orgLoginError.textContent = "";
 
-    let authorized = false;
+    let authResult = null;
 
-    // 1. Check against built-in admin & locally saved organizers first (prevents 404/offline lockouts)
-    const localMatch = getLocalOrganizers().find((o) => o.username === username && o.password === password);
+    // 1. Check built-in Master Organizer & local coordinators
+    const localMatch = getAllLocalOrganizers().find((o) => o.username === username && o.password === password);
     if (localMatch) {
-      authorized = true;
+      authResult = {
+        username: localMatch.username,
+        password: localMatch.password,
+        name: localMatch.name,
+        isMaster: Boolean(localMatch.isMaster)
+      };
     } else {
-      // 2. Check against cloud-synced organizers on /api/registrations
+      // 2. Check cloud-synced coordinators on /api/registrations
       try {
         const res = await fetch("/api/registrations", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "login", username, password })
         });
-        authorized = res.ok;
-      } catch {
-        authorized = false;
-      }
+        if (res.ok) {
+          const data = await res.json();
+          authResult = {
+            username,
+            password,
+            name: data.name || username,
+            isMaster: Boolean(data.isMaster)
+          };
+        }
+      } catch {}
     }
 
-    if (!authorized) {
-      orgLoginError.textContent = "Invalid username or password. Click 'Fill Demo Login' above to sign in.";
+    if (!authResult) {
+      orgLoginError.textContent = "Access denied. Invalid organizer credentials.";
       return;
     }
 
-    sessionStorage.setItem(ORG_AUTH_KEY, JSON.stringify({ username, password }));
+    sessionStorage.setItem(ORG_AUTH_KEY, JSON.stringify(authResult));
     orgLoginForm.reset();
     orgLoginModal.close();
     unlockOrganizerUI();
     orgDashboard.scrollIntoView({ behavior: "smooth" });
   });
 
-  // Add New Organizer Handler
+  // Master Organizer Only: Add New Coordinator
   addOrgForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const creds = getOrgCredentials();
-    if (!creds) return;
+    const session = getOrgSession();
+    if (!session || !session.isMaster) return;
 
     const name = document.getElementById("new-org-name").value.trim();
     const username = document.getElementById("new-org-user").value.trim();
@@ -600,7 +665,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    const exists = getLocalOrganizers().some((o) => o.username.toLowerCase() === username.toLowerCase()) ||
+    const exists = getAllLocalOrganizers().some((o) => o.username.toLowerCase() === username.toLowerCase()) ||
       CLOUD_ORGANIZERS.some((o) => o.username.toLowerCase() === username.toLowerCase());
     if (exists) {
       addOrgMsg.style.color = "var(--danger)";
@@ -608,7 +673,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    const newOrg = { name, username, password };
+    const newOrg = { name, username, password, isMaster: false };
     saveLocalOrganizer(newOrg);
 
     try {
@@ -616,32 +681,29 @@ document.addEventListener("DOMContentLoaded", async () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-organizer-user": creds.username,
-          "x-organizer-pass": creds.password
+          "x-organizer-user": session.username,
+          "x-organizer-pass": session.password
         },
-        body: JSON.stringify({ action: "add_organizer", ...newOrg })
+        body: JSON.stringify({ action: "add_organizer", name, username, password })
       });
     } catch {}
 
     addOrgForm.reset();
     addOrgMsg.style.color = "var(--highlight)";
-    addOrgMsg.textContent = `✓ Added organizer "${name}" (@${username}). They can now log in!`;
+    addOrgMsg.textContent = `✓ Added coordinator "${name}" (@${username}). They can now log in (view-only access).`;
     await loadOrganizerData();
   });
 
-  orgLogoutBtn.addEventListener("click", () => {
-    sessionStorage.removeItem(ORG_AUTH_KEY);
-    ORGANIZER_REGS = [];
-    orgDashboard.classList.add("hidden");
-    orgLoginNavBtn.textContent = "🔒 Organizer Login";
-  });
-
+  orgLogoutBtn.addEventListener("click", lockOrganizerUI);
   orgEventFilter.addEventListener("change", renderOrganizerDashboard);
   refreshRegsBtn.addEventListener("click", loadOrganizerData);
 
   exportCsvBtn.addEventListener("click", () => {
+    const session = getOrgSession();
+    if (!session) return;
     const regs = getFilteredOrgRegs();
     if (regs.length === 0) return;
+
     const headers = ["PassID", "Event", "TeamName", "TeamSize", "Leader", "AdditionalMembers", "Email", "Phone", "College", "Timestamp"];
     const rows = regs.map((r) => {
       const memberStr = (r.members || []).map((m) => `${m.name} (${m.detail})`).join("; ");
@@ -660,15 +722,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   clearRegsBtn.addEventListener("click", async () => {
-    const creds = getOrgCredentials();
-    if (!creds) return;
+    const session = getOrgSession();
+    if (!session || !session.isMaster) return;
+
     localStorage.removeItem(STORAGE_KEY);
     try {
       await fetch("/api/registrations", {
         method: "DELETE",
         headers: {
-          "x-organizer-user": creds.username,
-          "x-organizer-pass": creds.password
+          "x-organizer-user": session.username,
+          "x-organizer-pass": session.password
         }
       });
     } catch {}
@@ -678,5 +741,5 @@ document.addEventListener("DOMContentLoaded", async () => {
   populateEventDropdowns();
   renderEvents();
   renderSchedule();
-  if (getOrgCredentials()) unlockOrganizerUI();
+  if (getOrgSession()) unlockOrganizerUI();
 });

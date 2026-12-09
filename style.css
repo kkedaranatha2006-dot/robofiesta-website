@@ -470,7 +470,6 @@ h1, h2, h3, .brand {
   font-size: 1.15rem;
 }
 
-/* 1st / 2nd / 3rd Prize Distribution on Event Cards */
 .card-prizes {
   background: var(--bg);
   border: 1px solid var(--border);
@@ -543,24 +542,6 @@ h1, h2, h3, .brand {
   height: 34px;
   border-radius: 6px;
   cursor: pointer;
-}
-
-.demo-creds-box {
-  background: var(--bg);
-  border: 1px dashed var(--highlight);
-  border-radius: 8px;
-  padding: 0.65rem 0.85rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.demo-creds-box code {
-  font-family: "IBM Plex Mono", monospace;
-  color: var(--highlight);
-  font-size: 0.85rem;
 }
 
 .login-form {
@@ -897,7 +878,7 @@ h1, h2, h3, .brand {
   color: var(--accent-bright);
 }
 
-/* Add New Organizer Box */
+/* Master Organizer Add Coordinator Box */
 .org-manage-box {
   margin-top: 2rem;
   padding-top: 1.5rem;
@@ -943,6 +924,16 @@ h1, h2, h3, .brand {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+}
+
+.remove-org-btn {
+  background: transparent;
+  border: none;
+  color: var(--danger);
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
 }
 
 /* Sponsors Grid */
