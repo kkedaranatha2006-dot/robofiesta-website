@@ -176,7 +176,15 @@
           <button type="button" id="close-login-modal" class="icon-btn" aria-label="Close login">&times;</button>
         </div>
         <h3 id="org-login-title">Organizer Portal Login</h3>
-        <p class="muted">Authorized fest organizers only. View cross-device registrations and event counts.</p>
+        <p class="muted">Authorized fest organizers only. View registered candidates and manage organizer access.</p>
+
+        <div class="demo-creds-box">
+          <div>
+            <small class="meta-label">Default Organizer Login</small>
+            <code>admin</code> / <code>robofiesta2026</code>
+          </div>
+          <button type="button" id="fill-demo-login-btn" class="btn btn-outline btn-xs">Fill Demo Login</button>
+        </div>
 
         <form id="organizer-login-form" class="login-form" novalidate>
           <div class="form-group">
@@ -215,7 +223,7 @@
       <div id="schedule-list" class="schedule-list" role="tabpanel" aria-live="polite"></div>
     </section>
 
-    <!-- Public Registration Form (No Organizer View button here) -->
+    <!-- Public Registration Form -->
     <section id="register" class="section container">
       <div class="section-header">
         <div>
@@ -315,6 +323,7 @@
         <!-- Organizer-Only Per-Event Team Count Summary -->
         <div id="org-event-counts" class="org-event-counts"></div>
 
+        <!-- Registered Teams Table -->
         <div class="table-wrap">
           <table class="reg-table">
             <thead>
@@ -329,6 +338,38 @@
             </thead>
             <tbody id="organizer-tbody"></tbody>
           </table>
+        </div>
+
+        <!-- Add New Organizer Section -->
+        <div class="org-manage-box">
+          <div class="org-manage-header">
+            <div>
+              <p class="eyebrow">// TEAM ACCESS CONTROL</p>
+              <h3>Add New Organizer</h3>
+              <p class="muted" style="font-size: 0.88rem;">Grant dashboard access to fellow fest coordinators so they can log in and view registrations.</p>
+            </div>
+          </div>
+
+          <form id="add-organizer-form" class="org-add-grid" novalidate>
+            <div class="form-group">
+              <label for="new-org-name">Organizer Name *</label>
+              <input type="text" id="new-org-name" class="input-control" placeholder="e.g., Riya Nair" required />
+            </div>
+            <div class="form-group">
+              <label for="new-org-user">Username *</label>
+              <input type="text" id="new-org-user" class="input-control" placeholder="e.g., riya_org" required />
+            </div>
+            <div class="form-group">
+              <label for="new-org-pass">Password *</label>
+              <input type="password" id="new-org-pass" class="input-control" placeholder="Min 4 characters" required />
+            </div>
+            <div class="form-group" style="justify-content: flex-end;">
+              <button type="submit" class="btn btn-primary" style="padding: 0.72rem 1rem;">+ Add Organizer</button>
+            </div>
+          </form>
+          <span id="add-org-msg" class="org-feedback" aria-live="polite"></span>
+
+          <div id="organizers-list" class="org-chips-list"></div>
         </div>
       </div>
     </section>
